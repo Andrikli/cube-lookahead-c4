@@ -39,9 +39,9 @@ lab8-c4-cube-lookahead/
 4. `UC02` — динамічна діаграма прецеденту `UC-02 «Провести тренувальну збірку»` (9 кроків).
 5. `Deployment` — діаграма розгортання для середовища `Production` (пристрій користувача та VPS з `nginx`, `Docker Engine`, `MySQL 8`, `MinIO`).
 
-## Команди Docker (Structurizr CLI / local)
+## Команди Docker (`Structurizr 2026.10.26`)
 
-Усі команди виконуються з кореня папки `lab8-c4-cube-lookahead/` (у PowerShell):
+Усі команди виконуються з кореня папки `lab8-c4-cube-lookahead/` (у PowerShell) або через готовий скрипт [`diagrams/export.ps1`](diagrams/export.ps1):
 
 ### 1. Валідація `workspace.dsl`
 
@@ -55,9 +55,16 @@ docker run --rm -v "${PWD}:/usr/local/structurizr" structurizr/structurizr valid
 docker run -it --rm -p 8080:8080 -v "${PWD}:/usr/local/structurizr" structurizr/structurizr local
 ```
 
-Після запуску інтерфейс доступний за адресою: `http://localhost:8080`.
+Після запуску інтерфейс доступний за адресою: `http://localhost:8080` (перегляд діаграм: `http://localhost:8080/workspace/1/diagrams`).
 
 ### 3. Експорт діаграм (`export`)
+
+```powershell
+# Автоматичний запуск валідації та всіх експортів
+.\diagrams\export.ps1
+```
+
+Або окремими командами:
 
 ```powershell
 # C4-PlantUML
@@ -69,3 +76,5 @@ docker run --rm -v "${PWD}:/usr/local/structurizr" structurizr/structurizr expor
 # Structurizr JSON
 docker run --rm -v "${PWD}:/usr/local/structurizr" structurizr/structurizr export -workspace /usr/local/structurizr/workspace.dsl -format json -output /usr/local/structurizr/diagrams/json
 ```
+
+У каталозі [`diagrams/png/`](diagrams/png/) збережено експортовані з `Structurizr local` PNG-зображення всіх 5 діаграм (`Context.png`, `Containers.png`, `Components.png`, `UC02.png`, `Deployment.png`) разом із файлами умовних позначень (`*-key.png`).

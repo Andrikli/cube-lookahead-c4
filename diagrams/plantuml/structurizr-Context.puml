@@ -1,0 +1,36 @@
+@startuml
+title <size:24>System Context View: Cube Lookahead</size>\n<size:24>Діаграма системного контексту системи Cube Lookahead</size>
+
+set separator none
+left to right direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+
+Person(Спортсмен, "Спортсмен", $descr="Проводить тренувальні збірки, аналізує мікро-спліти та експортує розмічені slow-mo відео", $tags="", $link="")
+Person(Тренер, "Тренер", $descr="Переглядає аналітику й реплеї прив'язаних учнів, залишає коментарі на таймлайні", $tags="", $link="")
+Person(Адміністратор, "Адміністратор", $descr="Керує глобальними довідниками екіпірування, патернів CFOP та правил WCA", $tags="", $link="")
+Person(Дослідник, "Дослідник", $descr="Завантажує знеособлені датасети часових рядів для ML-аналізу", $tags="", $link="")
+System(WCAOAuth, "WCA OAuth", $descr="Зовнішня служба ідентифікації та авторизації спортсменів за офіційним WCA ID (ES-02)", $tags="", $link="")
+System(WCAPublicAPI, "WCA Public API", $descr="Зовнішній сервіс генерації офіційних турнірних алгоритмів перемішування (ES-01)", $tags="", $link="")
+System(Апаратнийтаймер, "Апаратний таймер", $descr="Сенсорний таймер Stackmat або клавіатура для фізичного тригера старту й зупинки збірки (ES-03)", $tags="", $link="")
+System(CubeLookahead, "Cube Lookahead", $descr="Аналітична інформаційна система комп'ютерного зору для трекінгу моторики рук спідкуберів та аналізу мікро-сплітів", $tags="", $link="")
+
+Rel(Спортсмен, CubeLookahead, "Проводить тренувальні збірки, аналізує мікро-спліти та експортує відео", $techn="", $tags="", $link="")
+Rel(Тренер, CubeLookahead, "Переглядає аналітику учнів і залишає коментарі на таймлайні", $techn="", $tags="", $link="")
+Rel(Адміністратор, CubeLookahead, "Оновлює глобальні довідники екіпірування, патернів CFOP та правил WCA", $techn="", $tags="", $link="")
+Rel(Дослідник, CubeLookahead, "Завантажує знеособлені датасети часових рядів для досліджень", $techn="", $tags="", $link="")
+Rel(CubeLookahead, WCAOAuth, "Автентифікує спортсменів та імпортує офіційний WCA ID", $techn="", $tags="", $link="")
+Rel(CubeLookahead, WCAPublicAPI, "Отримує офіційні турнірні алгоритми перемішування (скрамбли)", $techn="", $tags="", $link="")
+Rel(Апаратнийтаймер, CubeLookahead, "Подає апаратний тригер старту й зупинки запису збірки", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

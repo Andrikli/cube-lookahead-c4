@@ -1,0 +1,96 @@
+graph TB
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Component View: Cube Lookahead - Cube Lookahead API"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    5["<div style='font-weight: bold'>WCA OAuth</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Зовнішня служба ідентифікації<br />та авторизації спортсменів за<br />офіційним WCA ID (ES-02)</div>"]
+    style 5 fill:#8b8b8b,stroke:#616161,color:#ffffff
+    6["<div style='font-weight: bold'>WCA Public API</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Зовнішній сервіс генерації<br />офіційних турнірних<br />алгоритмів перемішування<br />(ES-01)</div>"]
+    style 6 fill:#8b8b8b,stroke:#616161,color:#ffffff
+
+    subgraph 8 ["Cube Lookahead"]
+      style 8 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+      subgraph 10 ["Cube Lookahead API"]
+        style 10 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+        subgraph group1 ["Шар застосунку й домену"]
+          style group1 fill:#ffffff,stroke:#cccccc,color:#cccccc,stroke-dasharray:5
+
+          16["<div style='font-weight: bold'>Керування збіркою</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python-модуль]</div><div style='font-size: 80%; margin-top:10px'>Координує підготовку сесії,<br />запит скрамбла, запуск<br />аналізу та збереження спроб<br />(КеруванняЗбіркою, UC-02)</div>"]
+          style 16 fill:#b7d6f4,stroke:#8095aa,color:#000000
+          17["<div style='font-weight: bold'>Сервіс аналізу збірки</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python-модуль]</div><div style='font-size: 80%; margin-top:10px'>Виконує модульну класифікацію<br />фаз CFOP, пошук пауз<br />look-ahead і валідацію WCA<br />(СервісАналізуЗбірки, UC-03,<br />QR-07)</div>"]
+          style 17 fill:#b7d6f4,stroke:#8095aa,color:#000000
+          18["<div style='font-weight: bold'>Сервіс аналітики й коментарів</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python-модуль]</div><div style='font-size: 80%; margin-top:10px'>Формує розкадровки, агрегації<br />Ao5–Ao1000, коментарі та<br />ініціює асинхронні звіти й<br />експорт (UC-04–UC-08)</div>"]
+          style 18 fill:#b7d6f4,stroke:#8095aa,color:#000000
+          19["<div style='font-weight: bold'>Керування довідниками</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python-модуль]</div><div style='font-size: 80%; margin-top:10px'>Перевіряє права<br />адміністратора, валідує та<br />оновлює записи довідників<br />(КеруванняДовідниками, UC-09)</div>"]
+          style 19 fill:#b7d6f4,stroke:#8095aa,color:#000000
+        end
+
+        subgraph group2 ["Шар представлення"]
+          style group2 fill:#ffffff,stroke:#cccccc,color:#cccccc,stroke-dasharray:5
+
+          11["<div style='font-weight: bold'>Фільтр автентифікації та ролей</div><div style='font-size: 70%; margin-top: 0px'>[Component: FastAPI dependency, PyJWT]</div><div style='font-size: 80%; margin-top:10px'>Перевіряє JWT/OAuth-токени та<br />права доступу ролей (UC-01,<br />Користувач.маєРоль())</div>"]
+          style 11 fill:#b7d6f4,stroke:#8095aa,color:#000000
+          12["<div style='font-weight: bold'>Контролер тренувальних збірок</div><div style='font-size: 70%; margin-top: 0px'>[Component: FastAPI router]</div><div style='font-size: 80%; margin-top:10px'>Приймає запити підготовки<br />сесії, отримання скрамбла й<br />фіксації спроб (UC-02)</div>"]
+          style 12 fill:#b7d6f4,stroke:#8095aa,color:#000000
+          13["<div style='font-weight: bold'>Контролер аналітики й реплеїв</div><div style='font-size: 70%; margin-top: 0px'>[Component: FastAPI router]</div><div style='font-size: 80%; margin-top:10px'>Надає історію збірок, звіти<br />впливу екіпірування,<br />коментарі тренера та реплеї<br />(UC-04–UC-07)</div>"]
+          style 13 fill:#b7d6f4,stroke:#8095aa,color:#000000
+          14["<div style='font-weight: bold'>Контролер довідників</div><div style='font-size: 70%; margin-top: 0px'>[Component: FastAPI router]</div><div style='font-size: 80%; margin-top:10px'>Приймає запити<br />адміністрування довідників<br />екіпірування, CFOP і правил<br />WCA (UC-09)</div>"]
+          style 14 fill:#b7d6f4,stroke:#8095aa,color:#000000
+          15["<div style='font-weight: bold'>Контролер експорту даних</div><div style='font-size: 70%; margin-top: 0px'>[Component: FastAPI router]</div><div style='font-size: 80%; margin-top:10px'>Приймає запити на<br />вивантаження знеособлених<br />датасетів для дослідників<br />(UC-08)</div>"]
+          style 15 fill:#b7d6f4,stroke:#8095aa,color:#000000
+        end
+
+        subgraph group3 ["Шар інфраструктури"]
+          style group3 fill:#ffffff,stroke:#cccccc,color:#cccccc,stroke-dasharray:5
+
+          20["<div style='font-weight: bold'>Репозиторії MySQL</div><div style='font-size: 70%; margin-top: 0px'>[Component: SQLAlchemy]</div><div style='font-size: 80%; margin-top:10px'>Реалізують ІРепозиторійСесій,<br />ІРепозиторійПравилWCA та<br />репозиторії Equipment,<br />CFOP_Pattern, User (патерн<br />Repository)</div>"]
+          style 20 fill:#b7d6f4,stroke:#8095aa,color:#000000
+          21["<div style='font-weight: bold'>Адаптер WCA API</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, httpx]</div><div style='font-size: 80%; margin-top:10px'>Реалізує ІГенераторСкрамблів<br />(АдаптерWcaApi) та інтеграцію<br />з WCA OAuth JWKS/refresh<br />(патерн Adapter)</div>"]
+          style 21 fill:#b7d6f4,stroke:#8095aa,color:#000000
+          22["<div style='font-weight: bold'>Адаптер сховища відео</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, boto3]</div><div style='font-size: 80%; margin-top:10px'>Завантажує та читає Opt-In<br />MP4-реплеї з об'єктного<br />сховища D8 (патерн Adapter)</div>"]
+          style 22 fill:#b7d6f4,stroke:#8095aa,color:#000000
+          23["<div style='font-weight: bold'>Адаптер черги задач</div><div style='font-size: 70%; margin-top: 0px'>[Component: Python, redis-py]</div><div style='font-size: 80%; margin-top:10px'>Публікує асинхронні події<br />генерації звітів та експорту<br />датасетів у брокер (патерн<br />Adapter)</div>"]
+          style 23 fill:#b7d6f4,stroke:#8095aa,color:#000000
+        end
+
+      end
+
+      24[("<div style='font-weight: bold'>База даних cube_lookahead</div><div style='font-size: 70%; margin-top: 0px'>[Container: MySQL 8]</div><div style='font-size: 80%; margin-top:10px'>Зберігає 8 нормалізованих<br />таблиць ЛР № 4: User,<br />Equipment, WCA_Rule,<br />CFOP_Pattern, Session,<br />Solve_Attempt, Micro_split,<br />Replay</div>")]
+      style 24 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      25[("<div style='font-weight: bold'>Сховище відеореплеїв</div><div style='font-size: 70%; margin-top: 0px'>[Container: MinIO (S3-сумісне)]</div><div style='font-size: 80%; margin-top:10px'>Зберігає Opt-In<br />MP4-відеореплеї розмічених<br />збірок (файловий архів D8 із<br />ЛР № 3)</div>")]
+      style 25 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      26["<div style='font-weight: bold'>Черга фонових задач</div><div style='font-size: 70%; margin-top: 0px'>[Container: Redis Streams]</div><div style='font-size: 80%; margin-top:10px'>Буферизує події побудови<br />кореляційних звітів, пакетних<br />перерахунків та експорту<br />датасетів</div>"]
+      style 26 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      9["<div style='font-weight: bold'>Веб-застосунок (SPA + CV-модуль)</div><div style='font-size: 70%; margin-top: 0px'>[Container: TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB]</div><div style='font-size: 80%; margin-top:10px'>Надає інтерфейс для всіх<br />ролей, синхронізує 3 камери<br />при 60 FPS, виконує локальний<br />3D-трекінг, slow-mo рендеринг<br />і офлайн-кешування сесій</div>"]
+      style 9 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    9-. "<div>Надсилає API-запити з токеном<br />доступу</div><div style='font-size: 70%'>[JSON/HTTPS]</div>" .->11
+    11-. "<div>Передає авторизований запит<br />тренувальної збірки</div><div style='font-size: 70%'></div>" .->12
+    11-. "<div>Передає авторизований запит<br />аналітики й реплеїв</div><div style='font-size: 70%'></div>" .->13
+    11-. "<div>Передає авторизований запит<br />керування довідниками</div><div style='font-size: 70%'></div>" .->14
+    11-. "<div>Передає авторизований запит<br />експорту датасетів</div><div style='font-size: 70%'></div>" .->15
+    11-. "<div>Запитує відкриті ключі JWKS<br />та оновлення OAuth-токенів</div><div style='font-size: 70%'></div>" .->21
+    12-. "<div>Делегує підготовку сесії та<br />фіксацію спроби</div><div style='font-size: 70%'></div>" .->16
+    13-. "<div>Делегує перегляд аналітики,<br />коментарі, звіти й експорт<br />реплею</div><div style='font-size: 70%'></div>" .->18
+    14-. "<div>Делегує валідацію та<br />оновлення записів довідників</div><div style='font-size: 70%'></div>" .->19
+    15-. "<div>Делегує постановку задачі<br />формування CSV/JSON датасету</div><div style='font-size: 70%'></div>" .->18
+    16-. "<div>Передає оцифровану спробу для<br />класифікації CFOP та<br />валідації WCA</div><div style='font-size: 70%'></div>" .->17
+    16-. "<div>Читає та зберігає агрегат<br />сесії й спроби</div><div style='font-size: 70%'></div>" .->20
+    16-. "<div>Запитує офіційний скрамбл для<br />обраної головоломки</div><div style='font-size: 70%'></div>" .->21
+    16-. "<div>Зберігає MP4-реплей за<br />наявності Opt-In згоди</div><div style='font-size: 70%'></div>" .->22
+    17-. "<div>Читає активні правила WCA та<br />еталонні патерни CFOP</div><div style='font-size: 70%'></div>" .->20
+    18-. "<div>Читає сесії, мікро-спліти та<br />зберігає коментарі тренера</div><div style='font-size: 70%'></div>" .->20
+    18-. "<div>Читає метадані та формує<br />посилання на MP4-реплеї</div><div style='font-size: 70%'></div>" .->22
+    18-. "<div>Передає подію формування<br />звіту або експорту</div><div style='font-size: 70%'></div>" .->23
+    19-. "<div>Перевіряє унікальність та<br />оновлює записи довідників</div><div style='font-size: 70%'></div>" .->20
+    20-. "<div>Виконує транзакційні<br />SQL-запити до 8 таблиць БД</div><div style='font-size: 70%'>[SQL/TCP]</div>" .->24
+    21-. "<div>Отримує офіційні скрамбли<br />головоломок</div><div style='font-size: 70%'>[JSON/HTTPS]</div>" .->6
+    21-. "<div>Отримує ключі JWKS та оновлює<br />OAuth-токени</div><div style='font-size: 70%'>[OIDC/HTTPS (JWKS)]</div>" .->5
+    22-. "<div>Зберігає та читає<br />MP4-відеореплеї</div><div style='font-size: 70%'>[S3/HTTPS]</div>" .->25
+    23-. "<div>Публікує події у потік<br />фонових задач</div><div style='font-size: 70%'>[Redis]</div>" .->26
+
+  end

@@ -1,0 +1,32 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["System Context View: Cube Lookahead"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Спортсмен</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Проводить тренувальні збірки,<br />аналізує мікро-спліти та<br />експортує розмічені slow-mo<br />відео</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2["<div style='font-weight: bold'>Тренер</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Переглядає аналітику й реплеї<br />прив'язаних учнів, залишає<br />коментарі на таймлайні</div>"]
+    style 2 fill:#08427b,stroke:#052e56,color:#ffffff
+    3["<div style='font-weight: bold'>Адміністратор</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Керує глобальними довідниками<br />екіпірування, патернів CFOP<br />та правил WCA</div>"]
+    style 3 fill:#08427b,stroke:#052e56,color:#ffffff
+    4["<div style='font-weight: bold'>Дослідник</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Завантажує знеособлені<br />датасети часових рядів для<br />ML-аналізу</div>"]
+    style 4 fill:#08427b,stroke:#052e56,color:#ffffff
+    5["<div style='font-weight: bold'>WCA OAuth</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Зовнішня служба ідентифікації<br />та авторизації спортсменів за<br />офіційним WCA ID (ES-02)</div>"]
+    style 5 fill:#8b8b8b,stroke:#616161,color:#ffffff
+    6["<div style='font-weight: bold'>WCA Public API</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Зовнішній сервіс генерації<br />офіційних турнірних<br />алгоритмів перемішування<br />(ES-01)</div>"]
+    style 6 fill:#8b8b8b,stroke:#616161,color:#ffffff
+    7["<div style='font-weight: bold'>Апаратний таймер</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Сенсорний таймер Stackmat або<br />клавіатура для фізичного<br />тригера старту й зупинки<br />збірки (ES-03)</div>"]
+    style 7 fill:#8b8b8b,stroke:#616161,color:#ffffff
+    8["<div style='font-weight: bold'>Cube Lookahead</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Аналітична інформаційна<br />система комп'ютерного зору<br />для трекінгу моторики рук<br />спідкуберів та аналізу<br />мікро-сплітів</div>"]
+    style 8 fill:#438dd5,stroke:#2e6295,color:#ffffff
+
+    1-. "<div>Проводить тренувальні збірки,<br />аналізує мікро-спліти та<br />експортує відео</div><div style='font-size: 70%'></div>" .->8
+    2-. "<div>Переглядає аналітику учнів і<br />залишає коментарі на<br />таймлайні</div><div style='font-size: 70%'></div>" .->8
+    3-. "<div>Оновлює глобальні довідники<br />екіпірування, патернів CFOP<br />та правил WCA</div><div style='font-size: 70%'></div>" .->8
+    4-. "<div>Завантажує знеособлені<br />датасети часових рядів для<br />досліджень</div><div style='font-size: 70%'></div>" .->8
+    8-. "<div>Автентифікує спортсменів та<br />імпортує офіційний WCA ID</div><div style='font-size: 70%'></div>" .->5
+    8-. "<div>Отримує офіційні турнірні<br />алгоритми перемішування<br />(скрамбли)</div><div style='font-size: 70%'></div>" .->6
+    7-. "<div>Подає апаратний тригер старту<br />й зупинки запису збірки</div><div style='font-size: 70%'></div>" .->8
+
+  end

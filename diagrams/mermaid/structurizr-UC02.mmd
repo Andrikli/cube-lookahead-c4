@@ -1,0 +1,37 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Dynamic View: Cube Lookahead"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 8 ["Cube Lookahead"]
+      style 8 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+      10["<div style='font-weight: bold'>Cube Lookahead API</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, FastAPI (модульний моноліт)]</div><div style='font-size: 80%; margin-top:10px'>Реалізує бізнес-логіку<br />UC-01–UC-09, аналіз CFOP і<br />валідацію WCA, агрегації<br />Ao5–Ao1000, авторизацію й<br />контроль ролей</div>"]
+      style 10 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      24[("<div style='font-weight: bold'>База даних cube_lookahead</div><div style='font-size: 70%; margin-top: 0px'>[Container: MySQL 8]</div><div style='font-size: 80%; margin-top:10px'>Зберігає 8 нормалізованих<br />таблиць ЛР № 4: User,<br />Equipment, WCA_Rule,<br />CFOP_Pattern, Session,<br />Solve_Attempt, Micro_split,<br />Replay</div>")]
+      style 24 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      25[("<div style='font-weight: bold'>Сховище відеореплеїв</div><div style='font-size: 70%; margin-top: 0px'>[Container: MinIO (S3-сумісне)]</div><div style='font-size: 80%; margin-top:10px'>Зберігає Opt-In<br />MP4-відеореплеї розмічених<br />збірок (файловий архів D8 із<br />ЛР № 3)</div>")]
+      style 25 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      9["<div style='font-weight: bold'>Веб-застосунок (SPA + CV-модуль)</div><div style='font-size: 70%; margin-top: 0px'>[Container: TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB]</div><div style='font-size: 80%; margin-top:10px'>Надає інтерфейс для всіх<br />ролей, синхронізує 3 камери<br />при 60 FPS, виконує локальний<br />3D-трекінг, slow-mo рендеринг<br />і офлайн-кешування сесій</div>"]
+      style 9 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1["<div style='font-weight: bold'>Спортсмен</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Проводить тренувальні збірки,<br />аналізує мікро-спліти та<br />експортує розмічені slow-mo<br />відео</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    6["<div style='font-weight: bold'>WCA Public API</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Зовнішній сервіс генерації<br />офіційних турнірних<br />алгоритмів перемішування<br />(ES-01)</div>"]
+    style 6 fill:#8b8b8b,stroke:#616161,color:#ffffff
+    7["<div style='font-weight: bold'>Апаратний таймер</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Сенсорний таймер Stackmat або<br />клавіатура для фізичного<br />тригера старту й зупинки<br />збірки (ES-03)</div>"]
+    style 7 fill:#8b8b8b,stroke:#616161,color:#ffffff
+
+    1-. "<div>1. Обирає екіпірування та<br />ініціює підготовку сесії<br />(FR-07)</div><div style='font-size: 70%'>[HTTPS]</div>" .->9
+    9-. "<div>2. Передає параметри сесії та<br />запитує скрамбл</div><div style='font-size: 70%'>[JSON/HTTPS]</div>" .->10
+    10-. "<div>3. Отримує офіційний алгоритм<br />перемішування (FR-02)</div><div style='font-size: 70%'>[JSON/HTTPS]</div>" .->6
+    7-. "<div>4. Подає тригер старту й<br />зупинки збірки (FR-17;<br />локальний трекінг 60 FPS)</div><div style='font-size: 70%'>[WebHID/USB, Keyboard API]</div>" .->9
+    9-. "<div>5. Передає зафіксований час,<br />інспекцію та 3D-координати<br />спроби</div><div style='font-size: 70%'>[JSON/HTTPS]</div>" .->10
+    10-. "<div>6. Читає активні правила WCA<br />та патерни CFOP для аналізу<br />(UC-03)</div><div style='font-size: 70%'>[SQL/TCP]</div>" .->24
+    10-. "<div>7. Завантажує агрегат<br />активної сесії</div><div style='font-size: 70%'>[SQL/TCP]</div>" .->24
+    10-. "<div>8. Зберігає спробу,<br />мікро-спліти та оновлені<br />агрегації Ao5/Ao12 (FR-08)</div><div style='font-size: 70%'>[SQL/TCP]</div>" .->24
+    10-. "<div>9. Зберігає розмічений<br />MP4-відеореплей за Opt-In<br />згодою (CON-02)</div><div style='font-size: 70%'>[S3/HTTPS]</div>" .->25
+
+  end

@@ -1,0 +1,54 @@
+graph TB
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Container View: Cube Lookahead"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    1["<div style='font-weight: bold'>Спортсмен</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Проводить тренувальні збірки,<br />аналізує мікро-спліти та<br />експортує розмічені slow-mo<br />відео</div>"]
+    style 1 fill:#08427b,stroke:#052e56,color:#ffffff
+    2["<div style='font-weight: bold'>Тренер</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Переглядає аналітику й реплеї<br />прив'язаних учнів, залишає<br />коментарі на таймлайні</div>"]
+    style 2 fill:#08427b,stroke:#052e56,color:#ffffff
+    3["<div style='font-weight: bold'>Адміністратор</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Керує глобальними довідниками<br />екіпірування, патернів CFOP<br />та правил WCA</div>"]
+    style 3 fill:#08427b,stroke:#052e56,color:#ffffff
+    4["<div style='font-weight: bold'>Дослідник</div><div style='font-size: 70%; margin-top: 0px'>[Person]</div><div style='font-size: 80%; margin-top:10px'>Завантажує знеособлені<br />датасети часових рядів для<br />ML-аналізу</div>"]
+    style 4 fill:#08427b,stroke:#052e56,color:#ffffff
+    5["<div style='font-weight: bold'>WCA OAuth</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Зовнішня служба ідентифікації<br />та авторизації спортсменів за<br />офіційним WCA ID (ES-02)</div>"]
+    style 5 fill:#8b8b8b,stroke:#616161,color:#ffffff
+    6["<div style='font-weight: bold'>WCA Public API</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Зовнішній сервіс генерації<br />офіційних турнірних<br />алгоритмів перемішування<br />(ES-01)</div>"]
+    style 6 fill:#8b8b8b,stroke:#616161,color:#ffffff
+    7["<div style='font-weight: bold'>Апаратний таймер</div><div style='font-size: 70%; margin-top: 0px'>[Software System]</div><div style='font-size: 80%; margin-top:10px'>Сенсорний таймер Stackmat або<br />клавіатура для фізичного<br />тригера старту й зупинки<br />збірки (ES-03)</div>"]
+    style 7 fill:#8b8b8b,stroke:#616161,color:#ffffff
+
+    subgraph 8 ["Cube Lookahead"]
+      style 8 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+      10["<div style='font-weight: bold'>Cube Lookahead API</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, FastAPI (модульний моноліт)]</div><div style='font-size: 80%; margin-top:10px'>Реалізує бізнес-логіку<br />UC-01–UC-09, аналіз CFOP і<br />валідацію WCA, агрегації<br />Ao5–Ao1000, авторизацію й<br />контроль ролей</div>"]
+      style 10 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      24[("<div style='font-weight: bold'>База даних cube_lookahead</div><div style='font-size: 70%; margin-top: 0px'>[Container: MySQL 8]</div><div style='font-size: 80%; margin-top:10px'>Зберігає 8 нормалізованих<br />таблиць ЛР № 4: User,<br />Equipment, WCA_Rule,<br />CFOP_Pattern, Session,<br />Solve_Attempt, Micro_split,<br />Replay</div>")]
+      style 24 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      25[("<div style='font-weight: bold'>Сховище відеореплеїв</div><div style='font-size: 70%; margin-top: 0px'>[Container: MinIO (S3-сумісне)]</div><div style='font-size: 80%; margin-top:10px'>Зберігає Opt-In<br />MP4-відеореплеї розмічених<br />збірок (файловий архів D8 із<br />ЛР № 3)</div>")]
+      style 25 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      26["<div style='font-weight: bold'>Черга фонових задач</div><div style='font-size: 70%; margin-top: 0px'>[Container: Redis Streams]</div><div style='font-size: 80%; margin-top:10px'>Буферизує події побудови<br />кореляційних звітів, пакетних<br />перерахунків та експорту<br />датасетів</div>"]
+      style 26 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      27["<div style='font-weight: bold'>Фоновий обробник звітів та експорту</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python (фоновий процес)]</div><div style='font-size: 80%; margin-top:10px'>Асинхронно формує CSV/JSON<br />датасети для дослідників<br />(UC-08) і кореляційні звіти<br />екіпірування (UC-05)</div>"]
+      style 27 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      9["<div style='font-weight: bold'>Веб-застосунок (SPA + CV-модуль)</div><div style='font-size: 70%; margin-top: 0px'>[Container: TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB]</div><div style='font-size: 80%; margin-top:10px'>Надає інтерфейс для всіх<br />ролей, синхронізує 3 камери<br />при 60 FPS, виконує локальний<br />3D-трекінг, slow-mo рендеринг<br />і офлайн-кешування сесій</div>"]
+      style 9 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    1-. "<div>Проводить тренування,<br />переглядає slow-mo реплеї та<br />звіти</div><div style='font-size: 70%'>[HTTPS]</div>" .->9
+    2-. "<div>Переглядає статистику учнів і<br />додає маркери на таймлайні</div><div style='font-size: 70%'>[HTTPS]</div>" .->9
+    3-. "<div>Керує довідниками<br />головоломок, патернів і<br />правил WCA</div><div style='font-size: 70%'>[HTTPS]</div>" .->9
+    4-. "<div>Запитує та завантажує<br />знеособлені вибірки даних</div><div style='font-size: 70%'>[HTTPS]</div>" .->9
+    7-. "<div>Передає сигнали старту та<br />зупинки збірки</div><div style='font-size: 70%'>[WebHID/USB, Keyboard API]</div>" .->9
+    9-. "<div>Перенаправляє користувача на<br />вхід через WCA ID</div><div style='font-size: 70%'>[OIDC/HTTPS]</div>" .->5
+    9-. "<div>Передає оцифровані<br />3D-координати, параметри<br />сесій та отримує аналітику</div><div style='font-size: 70%'>[JSON/HTTPS]</div>" .->10
+    10-. "<div>Перевіряє підпис токенів та<br />виконує оновлення токенів</div><div style='font-size: 70%'>[OIDC/HTTPS (JWKS)]</div>" .->5
+    10-. "<div>Запитує офіційні скрамбли<br />перед початком збірки</div><div style='font-size: 70%'>[JSON/HTTPS]</div>" .->6
+    10-. "<div>Читає довідники, записує<br />сесії, спроби, мікро-спліти й<br />метадані</div><div style='font-size: 70%'>[SQL/TCP]</div>" .->24
+    10-. "<div>Завантажує та видає Opt-In<br />MP4-відеореплеї</div><div style='font-size: 70%'>[S3/HTTPS]</div>" .->25
+    10-. "<div>Публікує події генерації<br />звітів та експорту датасетів</div><div style='font-size: 70%'>[Redis]</div>" .->26
+    27-. "<div>Зчитує фонові задачі обробки<br />звітів і датасетів</div><div style='font-size: 70%'>[Redis]</div>" .->26
+    27-. "<div>Читає часові ряди й довідники<br />для агрегації звітів та<br />експорту</div><div style='font-size: 70%'>[SQL/TCP]</div>" .->24
+
+  end

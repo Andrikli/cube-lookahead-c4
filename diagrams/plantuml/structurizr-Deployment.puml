@@ -1,0 +1,54 @@
+@startuml
+title <size:24>Deployment View: Cube Lookahead - Production</size>\n<size:24>Діаграма розгортання системи Cube Lookahead, середовище Production</size>
+
+set separator none
+left to right direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Container>
+!include <C4/C4_Deployment>
+
+Deployment_Node(Production.Пристрійкористувача, "Пристрій користувача", $type="ПК/ноутбук, 3 USB-камери 60 FPS, Stackmat, браузер WebGL/WASM", $descr="", $tags="", $link="") {
+  Container(Production.Пристрійкористувача.ВебзастосунокSPACVмодуль_1, "Веб-застосунок (SPA + CV-модуль)", $techn="TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB", $descr="Надає інтерфейс для всіх ролей, синхронізує 3 камери при 60 FPS, виконує локальний 3D-трекінг, slow-mo рендеринг і офлайн-кешування сесій", $tags="", $link="")
+}
+
+Deployment_Node(Production.ХмарнийкластерVPS, "Хмарний кластер / VPS", $type="Виділена приватна мережа", $descr="", $tags="", $link="") {
+  Deployment_Node(Production.ХмарнийкластерVPS.Серверзастосунків, "Сервер застосунків", $type="Ubuntu Server 24.04 LTS, Docker Engine", $descr="", $tags="", $link="") {
+    Deployment_Node(Production.ХмарнийкластерVPS.Серверзастосунків.Зворотнийпроксі, "Зворотний проксі", $type="nginx", $descr="Термінація TLS 1.2+ (QR-04), роздача статики SPA, маршрутизація /api", $tags="", $link="")
+    Container(Production.ХмарнийкластерVPS.Серверзастосунків.CubeLookaheadAPI_1, "Cube Lookahead API", $techn="Python, FastAPI (модульний моноліт)", $descr="Реалізує бізнес-логіку UC-01–UC-09, аналіз CFOP і валідацію WCA, агрегації Ao5–Ao1000, авторизацію й контроль ролей", $tags="", $link="")
+    ContainerQueue(Production.ХмарнийкластерVPS.Серверзастосунків.Чергафоновихзадач_1, "Черга фонових задач", $techn="Redis Streams", $descr="Буферизує події побудови кореляційних звітів, пакетних перерахунків та експорту датасетів", $tags="", $link="")
+    Container(Production.ХмарнийкластерVPS.Серверзастосунків.Фоновийобробникзвітівтаекспорту_1, "Фоновий обробник звітів та експорту", $techn="Python (фоновий процес)", $descr="Асинхронно формує CSV/JSON датасети для дослідників (UC-08) і кореляційні звіти екіпірування (UC-05)", $tags="", $link="")
+  }
+
+  Deployment_Node(Production.ХмарнийкластерVPS.Серверданих, "Сервер даних", $type="Ubuntu Server 24.04 LTS", $descr="", $tags="", $link="") {
+    Deployment_Node(Production.ХмарнийкластерVPS.Серверданих.СКБД, "СКБД", $type="MySQL 8 Community Server", $descr="", $tags="", $link="") {
+      ContainerDb(Production.ХмарнийкластерVPS.Серверданих.СКБД.Базаданихcube_lookahead_1, "База даних cube_lookahead", $techn="MySQL 8", $descr="Зберігає 8 нормалізованих таблиць ЛР № 4: User, Equipment, WCA_Rule, CFOP_Pattern, Session, Solve_Attempt, Micro_split, Replay", $tags="", $link="")
+    }
+
+    Deployment_Node(Production.ХмарнийкластерVPS.Серверданих.Обєктнесховище, "Об'єктне сховище", $type="MinIO Server", $descr="", $tags="", $link="") {
+      ContainerDb(Production.ХмарнийкластерVPS.Серверданих.Обєктнесховище.Сховищевідеореплеїв_1, "Сховище відеореплеїв", $techn="MinIO (S3-сумісне)", $descr="Зберігає Opt-In MP4-відеореплеї розмічених збірок (файловий архів D8 із ЛР № 3)", $tags="", $link="")
+    }
+
+  }
+
+}
+
+Rel(Production.ХмарнийкластерVPS.Серверзастосунків.CubeLookaheadAPI_1, Production.ХмарнийкластерVPS.Серверзастосунків.Чергафоновихзадач_1, "Публікує події генерації звітів та експорту датасетів", $techn="Redis", $tags="", $link="")
+Rel(Production.ХмарнийкластерVPS.Серверзастосунків.Фоновийобробникзвітівтаекспорту_1, Production.ХмарнийкластерVPS.Серверзастосунків.Чергафоновихзадач_1, "Зчитує фонові задачі обробки звітів і датасетів", $techn="Redis", $tags="", $link="")
+Rel(Production.ХмарнийкластерVPS.Серверзастосунків.CubeLookaheadAPI_1, Production.ХмарнийкластерVPS.Серверданих.СКБД.Базаданихcube_lookahead_1, "Читає довідники, записує сесії, спроби, мікро-спліти й метадані", $techn="SQL/TCP", $tags="", $link="")
+Rel(Production.ХмарнийкластерVPS.Серверзастосунків.Фоновийобробникзвітівтаекспорту_1, Production.ХмарнийкластерVPS.Серверданих.СКБД.Базаданихcube_lookahead_1, "Читає часові ряди й довідники для агрегації звітів та експорту", $techn="SQL/TCP", $tags="", $link="")
+Rel(Production.ХмарнийкластерVPS.Серверзастосунків.CubeLookaheadAPI_1, Production.ХмарнийкластерVPS.Серверданих.Обєктнесховище.Сховищевідеореплеїв_1, "Завантажує та видає Opt-In MP4-відеореплеї", $techn="S3/HTTPS", $tags="", $link="")
+Rel(Production.Пристрійкористувача.ВебзастосунокSPACVмодуль_1, Production.ХмарнийкластерVPS.Серверзастосунків.Зворотнийпроксі, "Завантажує SPA та надсилає API-запити", $techn="HTTPS (TLS 1.2+), порт 443", $tags="", $link="")
+Rel(Production.ХмарнийкластерVPS.Серверзастосунків.Зворотнийпроксі, Production.ХмарнийкластерVPS.Серверзастосунків.CubeLookaheadAPI_1, "Проксує запити до бекенду", $techn="HTTP, порт 8000", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

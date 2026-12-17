@@ -1,0 +1,59 @@
+graph LR
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["Deployment View: Cube Lookahead - Production"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 73 ["Пристрій користувача"]
+      style 73 fill:#ffffff,stroke:#444444,color:#ffffff
+
+      74["<div style='font-weight: bold'>Веб-застосунок (SPA + CV-модуль)</div><div style='font-size: 70%; margin-top: 0px'>[Container: TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB]</div><div style='font-size: 80%; margin-top:10px'>Надає інтерфейс для всіх<br />ролей, синхронізує 3 камери<br />при 60 FPS, виконує локальний<br />3D-трекінг, slow-mo рендеринг<br />і офлайн-кешування сесій</div>"]
+      style 74 fill:#438dd5,stroke:#2e6295,color:#ffffff
+    end
+
+    subgraph 75 ["Хмарний кластер / VPS"]
+      style 75 fill:#ffffff,stroke:#444444,color:#ffffff
+
+      subgraph 76 ["Сервер застосунків"]
+        style 76 fill:#ffffff,stroke:#444444,color:#ffffff
+
+        77["<div style='font-weight: bold'>Зворотний проксі</div><div style='font-size: 70%; margin-top: 0px'>[Infrastructure Node: nginx]</div><div style='font-size: 80%; margin-top:10px'>Термінація TLS 1.2+ (QR-04),<br />роздача статики SPA,<br />маршрутизація /api</div>"]
+        style 77 fill:#e5e5e5,stroke:#a0a0a0,color:#000000
+        78["<div style='font-weight: bold'>Cube Lookahead API</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, FastAPI (модульний моноліт)]</div><div style='font-size: 80%; margin-top:10px'>Реалізує бізнес-логіку<br />UC-01–UC-09, аналіз CFOP і<br />валідацію WCA, агрегації<br />Ao5–Ao1000, авторизацію й<br />контроль ролей</div>"]
+        style 78 fill:#438dd5,stroke:#2e6295,color:#ffffff
+        80["<div style='font-weight: bold'>Черга фонових задач</div><div style='font-size: 70%; margin-top: 0px'>[Container: Redis Streams]</div><div style='font-size: 80%; margin-top:10px'>Буферизує події побудови<br />кореляційних звітів, пакетних<br />перерахунків та експорту<br />датасетів</div>"]
+        style 80 fill:#438dd5,stroke:#2e6295,color:#ffffff
+        82["<div style='font-weight: bold'>Фоновий обробник звітів та експорту</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python (фоновий процес)]</div><div style='font-size: 80%; margin-top:10px'>Асинхронно формує CSV/JSON<br />датасети для дослідників<br />(UC-08) і кореляційні звіти<br />екіпірування (UC-05)</div>"]
+        style 82 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      end
+
+      subgraph 84 ["Сервер даних"]
+        style 84 fill:#ffffff,stroke:#444444,color:#ffffff
+
+        subgraph 85 ["СКБД"]
+          style 85 fill:#ffffff,stroke:#444444,color:#ffffff
+
+          86[("<div style='font-weight: bold'>База даних cube_lookahead</div><div style='font-size: 70%; margin-top: 0px'>[Container: MySQL 8]</div><div style='font-size: 80%; margin-top:10px'>Зберігає 8 нормалізованих<br />таблиць ЛР № 4: User,<br />Equipment, WCA_Rule,<br />CFOP_Pattern, Session,<br />Solve_Attempt, Micro_split,<br />Replay</div>")]
+          style 86 fill:#438dd5,stroke:#2e6295,color:#ffffff
+        end
+
+        subgraph 89 ["Об'єктне сховище"]
+          style 89 fill:#ffffff,stroke:#444444,color:#ffffff
+
+          90[("<div style='font-weight: bold'>Сховище відеореплеїв</div><div style='font-size: 70%; margin-top: 0px'>[Container: MinIO (S3-сумісне)]</div><div style='font-size: 80%; margin-top:10px'>Зберігає Opt-In<br />MP4-відеореплеї розмічених<br />збірок (файловий архів D8 із<br />ЛР № 3)</div>")]
+          style 90 fill:#438dd5,stroke:#2e6295,color:#ffffff
+        end
+
+      end
+
+    end
+
+    78-. "<div>Публікує події генерації<br />звітів та експорту датасетів</div><div style='font-size: 70%'>[Redis]</div>" .->80
+    82-. "<div>Зчитує фонові задачі обробки<br />звітів і датасетів</div><div style='font-size: 70%'>[Redis]</div>" .->80
+    78-. "<div>Читає довідники, записує<br />сесії, спроби, мікро-спліти й<br />метадані</div><div style='font-size: 70%'>[SQL/TCP]</div>" .->86
+    82-. "<div>Читає часові ряди й довідники<br />для агрегації звітів та<br />експорту</div><div style='font-size: 70%'>[SQL/TCP]</div>" .->86
+    78-. "<div>Завантажує та видає Opt-In<br />MP4-відеореплеї</div><div style='font-size: 70%'>[S3/HTTPS]</div>" .->90
+    74-. "<div>Завантажує SPA та надсилає<br />API-запити</div><div style='font-size: 70%'>[HTTPS (TLS 1.2+), порт 443]</div>" .->77
+    77-. "<div>Проксує запити до бекенду</div><div style='font-size: 70%'>[HTTP, порт 8000]</div>" .->78
+
+  end
