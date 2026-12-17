@@ -1,0 +1,12 @@
+# Structurizr local cache & temporary artifacts
+.structurizr/
+*.log
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
