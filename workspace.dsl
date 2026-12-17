@@ -136,18 +136,18 @@ workspace "Cube Lookahead" "Архітектурна модель C4 аналі�
   views {
     systemContext cl "Context" "Діаграма системного контексту системи Cube Lookahead" {
       include *
-      autoLayout lr
+      //autoLayout lr
     }
 
     container cl "Containers" "Діаграма контейнерів системи Cube Lookahead" {
       include *
-      autoLayout tb
+      //autoLayout tb
     }
 
     component api "Components" "Діаграма компонентів контейнера Cube Lookahead API" {
       include *
       exclude relationship==web->wcaOAuth
-      autoLayout tb
+      //autoLayout tb
     }
 
     dynamic cl "UC02" "Динамічна діаграма UC-02 «Провести тренувальну збірку»" {
@@ -160,13 +160,13 @@ workspace "Cube Lookahead" "Архітектурна модель C4 аналі�
       api -> db "Завантажує агрегат активної сесії"
       api -> db "Зберігає спробу, мікро-спліти та оновлені агрегації Ao5/Ao12 (FR-08)"
       api -> videoStorage "Зберігає розмічений MP4-відеореплей за Opt-In згодою (CON-02)"
-      autoLayout lr
+      //autoLayout lr
     }
 
     deployment cl prod "Deployment" "Діаграма розгортання системи Cube Lookahead, середовище Production" {
       include *
       exclude relationship==webInst->apiInst
-      autoLayout lr
+      //autoLayout lr
     }
 
     styles {
