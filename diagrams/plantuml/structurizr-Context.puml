@@ -2,7 +2,7 @@
 title <size:24>System Context View: Cube Lookahead</size>\n<size:24>Діаграма системного контексту системи Cube Lookahead</size>
 
 set separator none
-left to right direction
+top to bottom direction
 
 <style>
   root {

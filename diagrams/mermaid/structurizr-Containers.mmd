@@ -24,15 +24,15 @@ graph TB
 
       10["<div style='font-weight: bold'>Cube Lookahead API</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python, FastAPI (модульний моноліт)]</div><div style='font-size: 80%; margin-top:10px'>Реалізує бізнес-логіку<br />UC-01–UC-09, аналіз CFOP і<br />валідацію WCA, агрегації<br />Ao5–Ao1000, авторизацію й<br />контроль ролей</div>"]
       style 10 fill:#438dd5,stroke:#2e6295,color:#ffffff
-      24[("<div style='font-weight: bold'>База даних cube_lookahead</div><div style='font-size: 70%; margin-top: 0px'>[Container: MySQL 8]</div><div style='font-size: 80%; margin-top:10px'>Зберігає 8 нормалізованих<br />таблиць ЛР № 4: User,<br />Equipment, WCA_Rule,<br />CFOP_Pattern, Session,<br />Solve_Attempt, Micro_split,<br />Replay</div>")]
+      24[("<div style='font-weight: bold'>База даних cube_lookahead</div><div style='font-size: 70%; margin-top: 0px'>[Container: MySQL 8]</div><div style='font-size: 80%; margin-top:10px'>8 таблиць ЛР № 4 + розширення<br />ЛР № 8: Timeline_Comment<br />(FR-15) та User_Consent<br />(CON-02–CON-04)</div>")]
       style 24 fill:#438dd5,stroke:#2e6295,color:#ffffff
-      25[("<div style='font-weight: bold'>Сховище відеореплеїв</div><div style='font-size: 70%; margin-top: 0px'>[Container: MinIO (S3-сумісне)]</div><div style='font-size: 80%; margin-top:10px'>Зберігає Opt-In<br />MP4-відеореплеї розмічених<br />збірок (файловий архів D8 із<br />ЛР № 3)</div>")]
-      style 25 fill:#438dd5,stroke:#2e6295,color:#ffffff
+      25["<div style='font-weight: bold'>Сховище відеореплеїв</div><div style='font-size: 70%; margin-top: 0px'>[Container: MinIO (S3-сумісне)]</div><div style='font-size: 80%; margin-top:10px'>Зберігає Opt-In<br />MP4-відеореплеї розмічених<br />збірок (файловий архів D8 із<br />ЛР № 3)</div>"]
+      style 25 fill:#2e6da4,stroke:#204c72,color:#ffffff
       26["<div style='font-weight: bold'>Черга фонових задач</div><div style='font-size: 70%; margin-top: 0px'>[Container: Redis Streams]</div><div style='font-size: 80%; margin-top:10px'>Буферизує події побудови<br />кореляційних звітів, пакетних<br />перерахунків та експорту<br />датасетів</div>"]
       style 26 fill:#438dd5,stroke:#2e6295,color:#ffffff
       27["<div style='font-weight: bold'>Фоновий обробник звітів та експорту</div><div style='font-size: 70%; margin-top: 0px'>[Container: Python (фоновий процес)]</div><div style='font-size: 80%; margin-top:10px'>Асинхронно формує CSV/JSON<br />датасети для дослідників<br />(UC-08) і кореляційні звіти<br />екіпірування (UC-05)</div>"]
       style 27 fill:#438dd5,stroke:#2e6295,color:#ffffff
-      9["<div style='font-weight: bold'>Веб-застосунок (SPA + CV-модуль)</div><div style='font-size: 70%; margin-top: 0px'>[Container: TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB]</div><div style='font-size: 80%; margin-top:10px'>Надає інтерфейс для всіх<br />ролей, синхронізує 3 камери<br />при 60 FPS, виконує локальний<br />3D-трекінг, slow-mo рендеринг<br />і офлайн-кешування сесій</div>"]
+      9["<div style='font-weight: bold'>Веб-застосунок (SPA + CV-модуль)</div><div style='font-size: 70%; margin-top: 0px'>[Container: TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB]</div><div style='font-size: 80%; margin-top:10px'>UI для 4 ролей, 3D-трекінг 3<br />камер 60 FPS, slow-mo<br />рендеринг, таймаут 5 хв і<br />офлайн-кеш</div>"]
       style 9 fill:#438dd5,stroke:#2e6295,color:#ffffff
     end
 
@@ -45,10 +45,10 @@ graph TB
     9-. "<div>Передає оцифровані<br />3D-координати, параметри<br />сесій та отримує аналітику</div><div style='font-size: 70%'>[JSON/HTTPS]</div>" .->10
     10-. "<div>Перевіряє підпис токенів та<br />виконує оновлення токенів</div><div style='font-size: 70%'>[OIDC/HTTPS (JWKS)]</div>" .->5
     10-. "<div>Запитує офіційні скрамбли<br />перед початком збірки</div><div style='font-size: 70%'>[JSON/HTTPS]</div>" .->6
-    10-. "<div>Читає довідники, записує<br />сесії, спроби, мікро-спліти й<br />метадані</div><div style='font-size: 70%'>[SQL/TCP]</div>" .->24
-    10-. "<div>Завантажує та видає Opt-In<br />MP4-відеореплеї</div><div style='font-size: 70%'>[S3/HTTPS]</div>" .->25
-    10-. "<div>Публікує події генерації<br />звітів та експорту датасетів</div><div style='font-size: 70%'>[Redis]</div>" .->26
-    27-. "<div>Зчитує фонові задачі обробки<br />звітів і датасетів</div><div style='font-size: 70%'>[Redis]</div>" .->26
-    27-. "<div>Читає часові ряди й довідники<br />для агрегації звітів та<br />експорту</div><div style='font-size: 70%'>[SQL/TCP]</div>" .->24
+    10-. "<div>Читає довідники, записує<br />сесії, спроби, мікро-спліти й<br />метадані</div><div style='font-size: 70%'>[SQL/TLS 1.2+]</div>" .->24
+    10-. "<div>Асинхронно архівує та видає<br />Opt-In MP4-відеореплеї</div><div style='font-size: 70%'>[S3/HTTPS]</div>" .->25
+    10-. "<div>Публікує події генерації<br />звітів та експорту датасетів</div><div style='font-size: 70%'>[Redis/TLS]</div>" .->26
+    27-. "<div>Зчитує фонові задачі обробки<br />звітів і датасетів</div><div style='font-size: 70%'>[Redis/TLS]</div>" .->26
+    27-. "<div>Читає часові ряди й довідники<br />для агрегації звітів та<br />експорту</div><div style='font-size: 70%'>[SQL/TLS 1.2+]</div>" .->24
 
   end

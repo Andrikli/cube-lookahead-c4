@@ -1,0 +1,1921 @@
+{
+  "configuration": {},
+  "description": "Архітектурна модель C4 аналітичної ІС комп'ютерного зору для трекінгу моторики рук спідкуберів та аналізу мікро-сплітів",
+  "documentation": {},
+  "id": 1,
+  "lastModifiedDate": "2026-12-17T19:09:13Z",
+  "model": {
+    "deploymentNodes": [
+      {
+        "containerInstances": [
+          {
+            "containerId": "9",
+            "environment": "Production",
+            "id": "74",
+            "instanceId": 1,
+            "properties": {
+              "structurizr.dsl.identifier": "webInst"
+            },
+            "relationships": [
+              {
+                "description": "Передає оцифровані 3D-координати, параметри сесій та отримує аналітику",
+                "destinationId": "78",
+                "id": "79",
+                "linkedRelationshipId": "41",
+                "sourceId": "74",
+                "technology": "JSON/HTTPS"
+              },
+              {
+                "description": "Завантажує SPA та надсилає API-запити",
+                "destinationId": "77",
+                "id": "92",
+                "sourceId": "74",
+                "tags": "Relationship",
+                "technology": "HTTPS (TLS 1.2+), порт 443"
+              }
+            ],
+            "tags": "Container Instance"
+          }
+        ],
+        "environment": "Production",
+        "id": "73",
+        "instances": "1",
+        "name": "Пристрій користувача",
+        "properties": {
+          "structurizr.dsl.identifier": "fc5cf5e0-361c-4a7b-acc9-dec2993ed1f4"
+        },
+        "tags": "Element,Deployment Node",
+        "technology": "ПК/ноутбук, 3 USB-камери 60 FPS, Stackmat, браузер WebGL/WASM"
+      },
+      {
+        "children": [
+          {
+            "containerInstances": [
+              {
+                "containerId": "10",
+                "environment": "Production",
+                "id": "78",
+                "instanceId": 1,
+                "properties": {
+                  "structurizr.dsl.identifier": "apiInst"
+                },
+                "relationships": [
+                  {
+                    "description": "Публікує події генерації звітів та експорту датасетів",
+                    "destinationId": "80",
+                    "id": "81",
+                    "linkedRelationshipId": "46",
+                    "sourceId": "78",
+                    "technology": "Redis/TLS"
+                  },
+                  {
+                    "description": "Читає довідники, записує сесії, спроби, мікро-спліти й метадані",
+                    "destinationId": "86",
+                    "id": "87",
+                    "linkedRelationshipId": "44",
+                    "sourceId": "78",
+                    "technology": "SQL/TLS 1.2+"
+                  },
+                  {
+                    "description": "Асинхронно архівує та видає Opt-In MP4-відеореплеї",
+                    "destinationId": "90",
+                    "id": "91",
+                    "linkedRelationshipId": "45",
+                    "sourceId": "78",
+                    "technology": "S3/HTTPS"
+                  }
+                ],
+                "tags": "Container Instance"
+              },
+              {
+                "containerId": "26",
+                "environment": "Production",
+                "id": "80",
+                "instanceId": 1,
+                "properties": {
+                  "structurizr.dsl.identifier": "queueInst"
+                },
+                "tags": "Container Instance"
+              },
+              {
+                "containerId": "27",
+                "environment": "Production",
+                "id": "82",
+                "instanceId": 1,
+                "properties": {
+                  "structurizr.dsl.identifier": "workerInst"
+                },
+                "relationships": [
+                  {
+                    "description": "Зчитує фонові задачі обробки звітів і датасетів",
+                    "destinationId": "80",
+                    "id": "83",
+                    "linkedRelationshipId": "47",
+                    "sourceId": "82",
+                    "technology": "Redis/TLS"
+                  },
+                  {
+                    "description": "Читає часові ряди й довідники для агрегації звітів та експорту",
+                    "destinationId": "86",
+                    "id": "88",
+                    "linkedRelationshipId": "48",
+                    "sourceId": "82",
+                    "technology": "SQL/TLS 1.2+"
+                  }
+                ],
+                "tags": "Container Instance"
+              }
+            ],
+            "environment": "Production",
+            "id": "76",
+            "infrastructureNodes": [
+              {
+                "description": "Термінація TLS 1.2+ (QR-04), роздача статики SPA, маршрутизація /api",
+                "environment": "Production",
+                "id": "77",
+                "name": "Зворотний проксі",
+                "properties": {
+                  "structurizr.dsl.identifier": "proxy"
+                },
+                "relationships": [
+                  {
+                    "description": "Проксує запити до бекенду",
+                    "destinationId": "78",
+                    "id": "93",
+                    "sourceId": "77",
+                    "tags": "Relationship",
+                    "technology": "HTTPS (TLS 1.2+), порт 8443"
+                  }
+                ],
+                "tags": "Element,Infrastructure Node",
+                "technology": "nginx"
+              }
+            ],
+            "instances": "1",
+            "name": "Сервер застосунків",
+            "properties": {
+              "structurizr.dsl.identifier": "29cc41ff-3fd1-47ae-b2f5-f7a35969403d"
+            },
+            "tags": "Element,Deployment Node",
+            "technology": "Ubuntu Server 24.04 LTS, Docker Engine"
+          },
+          {
+            "children": [
+              {
+                "containerInstances": [
+                  {
+                    "containerId": "24",
+                    "environment": "Production",
+                    "id": "86",
+                    "instanceId": 1,
+                    "properties": {
+                      "structurizr.dsl.identifier": "dbInst"
+                    },
+                    "tags": "Container Instance"
+                  }
+                ],
+                "environment": "Production",
+                "id": "85",
+                "instances": "1",
+                "name": "СКБД",
+                "properties": {
+                  "structurizr.dsl.identifier": "003824a7-e133-4d70-9f09-afea58fe3ca4"
+                },
+                "tags": "Element,Deployment Node",
+                "technology": "MySQL 8 Community Server"
+              },
+              {
+                "containerInstances": [
+                  {
+                    "containerId": "25",
+                    "environment": "Production",
+                    "id": "90",
+                    "instanceId": 1,
+                    "properties": {
+                      "structurizr.dsl.identifier": "videoStorageInst"
+                    },
+                    "tags": "Container Instance"
+                  }
+                ],
+                "environment": "Production",
+                "id": "89",
+                "instances": "1",
+                "name": "Об'єктне сховище",
+                "properties": {
+                  "structurizr.dsl.identifier": "38fe6dd7-ade3-46fe-82b5-4166e536dbbb"
+                },
+                "tags": "Element,Deployment Node",
+                "technology": "MinIO Server"
+              }
+            ],
+            "environment": "Production",
+            "id": "84",
+            "instances": "1",
+            "name": "Сервер даних",
+            "properties": {
+              "structurizr.dsl.identifier": "3fd4177f-9012-422a-a5b3-cfffd7a6cd88"
+            },
+            "tags": "Element,Deployment Node",
+            "technology": "Ubuntu Server 24.04 LTS"
+          }
+        ],
+        "environment": "Production",
+        "id": "75",
+        "instances": "1",
+        "name": "Хмарний кластер / VPS",
+        "properties": {
+          "structurizr.dsl.identifier": "506d0375-057c-4bd4-9479-32bb21a0d98e"
+        },
+        "tags": "Element,Deployment Node",
+        "technology": "Виділена приватна мережа"
+      }
+    ],
+    "people": [
+      {
+        "description": "Проводить тренувальні збірки, аналізує мікро-спліти та експортує розмічені slow-mo відео",
+        "id": "1",
+        "name": "Спортсмен",
+        "properties": {
+          "structurizr.dsl.identifier": "athlete"
+        },
+        "relationships": [
+          {
+            "description": "Проводить тренувальні збірки, аналізує мікро-спліти та експортує відео",
+            "destinationId": "8",
+            "id": "28",
+            "sourceId": "1",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Проводить тренування, переглядає slow-mo реплеї та звіти",
+            "destinationId": "9",
+            "id": "35",
+            "sourceId": "1",
+            "tags": "Relationship",
+            "technology": "HTTPS"
+          }
+        ],
+        "tags": "Element,Person"
+      },
+      {
+        "description": "Переглядає аналітику й реплеї прив'язаних учнів, залишає коментарі на таймлайні",
+        "id": "2",
+        "name": "Тренер",
+        "properties": {
+          "structurizr.dsl.identifier": "coach"
+        },
+        "relationships": [
+          {
+            "description": "Переглядає аналітику учнів і залишає коментарі на таймлайні",
+            "destinationId": "8",
+            "id": "29",
+            "sourceId": "2",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Переглядає статистику учнів і додає маркери на таймлайні",
+            "destinationId": "9",
+            "id": "36",
+            "sourceId": "2",
+            "tags": "Relationship",
+            "technology": "HTTPS"
+          }
+        ],
+        "tags": "Element,Person"
+      },
+      {
+        "description": "Керує глобальними довідниками екіпірування, патернів CFOP та правил WCA",
+        "id": "3",
+        "name": "Адміністратор",
+        "properties": {
+          "structurizr.dsl.identifier": "admin"
+        },
+        "relationships": [
+          {
+            "description": "Оновлює глобальні довідники екіпірування, патернів CFOP та правил WCA",
+            "destinationId": "8",
+            "id": "30",
+            "sourceId": "3",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Керує довідниками головоломок, патернів і правил WCA",
+            "destinationId": "9",
+            "id": "37",
+            "sourceId": "3",
+            "tags": "Relationship",
+            "technology": "HTTPS"
+          }
+        ],
+        "tags": "Element,Person"
+      },
+      {
+        "description": "Завантажує знеособлені датасети часових рядів для ML-аналізу",
+        "id": "4",
+        "name": "Дослідник",
+        "properties": {
+          "structurizr.dsl.identifier": "researcher"
+        },
+        "relationships": [
+          {
+            "description": "Завантажує знеособлені датасети часових рядів для досліджень",
+            "destinationId": "8",
+            "id": "31",
+            "sourceId": "4",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Запитує та завантажує знеособлені вибірки даних",
+            "destinationId": "9",
+            "id": "38",
+            "sourceId": "4",
+            "tags": "Relationship",
+            "technology": "HTTPS"
+          }
+        ],
+        "tags": "Element,Person"
+      }
+    ],
+    "softwareSystems": [
+      {
+        "description": "Зовнішня служба ідентифікації та авторизації спортсменів за офіційним WCA ID (ES-02)",
+        "documentation": {},
+        "id": "5",
+        "name": "WCA OAuth",
+        "properties": {
+          "structurizr.dsl.identifier": "wcaOAuth"
+        },
+        "tags": "Element,Software System,External"
+      },
+      {
+        "description": "Зовнішній сервіс генерації офіційних турнірних алгоритмів перемішування (ES-01)",
+        "documentation": {},
+        "id": "6",
+        "name": "WCA Public API",
+        "properties": {
+          "structurizr.dsl.identifier": "wcaApi"
+        },
+        "tags": "Element,Software System,External"
+      },
+      {
+        "description": "Сенсорний таймер Stackmat або клавіатура для фізичного тригера старту й зупинки збірки (ES-03)",
+        "documentation": {},
+        "id": "7",
+        "name": "Апаратний таймер",
+        "properties": {
+          "structurizr.dsl.identifier": "hwTimer"
+        },
+        "relationships": [
+          {
+            "description": "Подає апаратний тригер старту й зупинки запису збірки",
+            "destinationId": "8",
+            "id": "34",
+            "sourceId": "7",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Передає сигнали старту та зупинки збірки",
+            "destinationId": "9",
+            "id": "39",
+            "sourceId": "7",
+            "tags": "Relationship",
+            "technology": "WebHID/USB, Keyboard API"
+          }
+        ],
+        "tags": "Element,Software System,External"
+      },
+      {
+        "containers": [
+          {
+            "description": "UI для 4 ролей, 3D-трекінг 3 камер 60 FPS, slow-mo рендеринг, таймаут 5 хв і офлайн-кеш",
+            "documentation": {},
+            "id": "9",
+            "name": "Веб-застосунок (SPA + CV-модуль)",
+            "properties": {
+              "structurizr.dsl.identifier": "web"
+            },
+            "relationships": [
+              {
+                "description": "Перенаправляє користувача на вхід через WCA ID",
+                "destinationId": "5",
+                "id": "40",
+                "sourceId": "9",
+                "tags": "Relationship",
+                "technology": "OIDC/HTTPS"
+              },
+              {
+                "description": "Передає оцифровані 3D-координати, параметри сесій та отримує аналітику",
+                "destinationId": "10",
+                "id": "41",
+                "sourceId": "9",
+                "tags": "Relationship",
+                "technology": "JSON/HTTPS"
+              },
+              {
+                "description": "Надсилає API-запити з токеном доступу",
+                "destinationId": "11",
+                "id": "49",
+                "sourceId": "9",
+                "tags": "Relationship",
+                "technology": "JSON/HTTPS"
+              }
+            ],
+            "tags": "Element,Container,Browser",
+            "technology": "TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB"
+          },
+          {
+            "components": [
+              {
+                "description": "Перевіряє JWT/OAuth-токени та права доступу ролей (UC-01, Користувач.маєРоль())",
+                "documentation": {},
+                "group": "Шар представлення",
+                "id": "11",
+                "name": "Фільтр автентифікації та ролей",
+                "properties": {
+                  "structurizr.dsl.identifier": "authFilter"
+                },
+                "relationships": [
+                  {
+                    "description": "Передає авторизований запит тренувальної збірки",
+                    "destinationId": "12",
+                    "id": "50",
+                    "sourceId": "11",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Передає авторизований запит аналітики й реплеїв",
+                    "destinationId": "13",
+                    "id": "51",
+                    "sourceId": "11",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Передає авторизований запит керування довідниками",
+                    "destinationId": "14",
+                    "id": "52",
+                    "sourceId": "11",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Передає авторизований запит експорту датасетів",
+                    "destinationId": "15",
+                    "id": "53",
+                    "sourceId": "11",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Запитує відкриті ключі JWKS та оновлення OAuth-токенів",
+                    "destinationId": "21",
+                    "id": "54",
+                    "sourceId": "11",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "FastAPI dependency, PyJWT"
+              },
+              {
+                "description": "Приймає запити підготовки сесії, отримання скрамбла й фіксації спроб (UC-02)",
+                "documentation": {},
+                "group": "Шар представлення",
+                "id": "12",
+                "name": "Контролер тренувальних збірок",
+                "properties": {
+                  "structurizr.dsl.identifier": "solveCtl"
+                },
+                "relationships": [
+                  {
+                    "description": "Делегує підготовку сесії та фіксацію спроби",
+                    "destinationId": "16",
+                    "id": "55",
+                    "sourceId": "12",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "FastAPI router"
+              },
+              {
+                "description": "Надає історію збірок, звіти впливу екіпірування, коментарі тренера та реплеї (UC-04–UC-07)",
+                "documentation": {},
+                "group": "Шар представлення",
+                "id": "13",
+                "name": "Контролер аналітики й реплеїв",
+                "properties": {
+                  "structurizr.dsl.identifier": "analyticsCtl"
+                },
+                "relationships": [
+                  {
+                    "description": "Делегує перегляд аналітики, коментарі, звіти й експорт реплею",
+                    "destinationId": "18",
+                    "id": "56",
+                    "sourceId": "13",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "FastAPI router"
+              },
+              {
+                "description": "Приймає запити адміністрування довідників екіпірування, CFOP і правил WCA (UC-09)",
+                "documentation": {},
+                "group": "Шар представлення",
+                "id": "14",
+                "name": "Контролер довідників",
+                "properties": {
+                  "structurizr.dsl.identifier": "dictCtl"
+                },
+                "relationships": [
+                  {
+                    "description": "Делегує валідацію та оновлення записів довідників",
+                    "destinationId": "19",
+                    "id": "57",
+                    "sourceId": "14",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "FastAPI router"
+              },
+              {
+                "description": "Приймає запити на вивантаження знеособлених датасетів для дослідників (UC-08)",
+                "documentation": {},
+                "group": "Шар представлення",
+                "id": "15",
+                "name": "Контролер експорту даних",
+                "properties": {
+                  "structurizr.dsl.identifier": "exportCtl"
+                },
+                "relationships": [
+                  {
+                    "description": "Делегує постановку задачі формування CSV/JSON датасету",
+                    "destinationId": "18",
+                    "id": "58",
+                    "sourceId": "15",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "FastAPI router"
+              },
+              {
+                "description": "Координує підготовку сесії, запит скрамбла, запуск аналізу та збереження спроб (КеруванняЗбіркою, UC-02)",
+                "documentation": {},
+                "group": "Шар застосунку й домену",
+                "id": "16",
+                "name": "Керування збіркою",
+                "properties": {
+                  "structurizr.dsl.identifier": "solveMgr"
+                },
+                "relationships": [
+                  {
+                    "description": "Передає оцифровану спробу для класифікації CFOP та валідації WCA",
+                    "destinationId": "17",
+                    "id": "59",
+                    "sourceId": "16",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Читає та зберігає агрегат сесії й спроби",
+                    "destinationId": "20",
+                    "id": "60",
+                    "sourceId": "16",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Запитує офіційний скрамбл для обраної головоломки",
+                    "destinationId": "21",
+                    "id": "61",
+                    "sourceId": "16",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Передає MP4-реплей на фонову архівацію за Opt-In згодою",
+                    "destinationId": "22",
+                    "id": "62",
+                    "sourceId": "16",
+                    "tags": "Relationship,Async"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Python-модуль"
+              },
+              {
+                "description": "Виконує класифікацію через незалежні плагін-модулі фаз Cross/F2L/OLL/PLL, пошук пауз look-ahead і валідацію WCA (СервісАналізуЗбірки, UC-03, QR-07)",
+                "documentation": {},
+                "group": "Шар застосунку й домену",
+                "id": "17",
+                "name": "Сервіс аналізу збірки",
+                "properties": {
+                  "structurizr.dsl.identifier": "analysisSvc"
+                },
+                "relationships": [
+                  {
+                    "description": "Читає активні правила WCA та еталонні патерни CFOP",
+                    "destinationId": "20",
+                    "id": "63",
+                    "sourceId": "17",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Python-модуль"
+              },
+              {
+                "description": "Формує розкадровки, агрегації Ao5–Ao1000, коментарі та ініціює асинхронні звіти й експорт (UC-04–UC-08)",
+                "documentation": {},
+                "group": "Шар застосунку й домену",
+                "id": "18",
+                "name": "Сервіс аналітики й коментарів",
+                "properties": {
+                  "structurizr.dsl.identifier": "analyticsSvc"
+                },
+                "relationships": [
+                  {
+                    "description": "Читає сесії, мікро-спліти та зберігає коментарі тренера",
+                    "destinationId": "20",
+                    "id": "64",
+                    "sourceId": "18",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Читає метадані та формує посилання на MP4-реплеї",
+                    "destinationId": "22",
+                    "id": "65",
+                    "sourceId": "18",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Передає подію формування звіту або експорту",
+                    "destinationId": "23",
+                    "id": "66",
+                    "sourceId": "18",
+                    "tags": "Relationship,Async"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Python-модуль"
+              },
+              {
+                "description": "Перевіряє права адміністратора, валідує та оновлює записи довідників (КеруванняДовідниками, UC-09)",
+                "documentation": {},
+                "group": "Шар застосунку й домену",
+                "id": "19",
+                "name": "Керування довідниками",
+                "properties": {
+                  "structurizr.dsl.identifier": "dictMgr"
+                },
+                "relationships": [
+                  {
+                    "description": "Перевіряє унікальність та оновлює записи довідників",
+                    "destinationId": "20",
+                    "id": "67",
+                    "sourceId": "19",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Python-модуль"
+              },
+              {
+                "description": "Реалізують ІРепозиторійСесій, ІРепозиторійПравилWCA, репозиторії Equipment, CFOP_Pattern, User, коментарів (Timeline_Comment) та згод (User_Consent) (патерн Repository)",
+                "documentation": {},
+                "group": "Шар інфраструктури",
+                "id": "20",
+                "name": "Репозиторії MySQL",
+                "properties": {
+                  "structurizr.dsl.identifier": "mysqlRepos"
+                },
+                "relationships": [
+                  {
+                    "description": "Виконує транзакційні SQL-запити до 10 таблиць БД",
+                    "destinationId": "24",
+                    "id": "68",
+                    "sourceId": "20",
+                    "tags": "Relationship",
+                    "technology": "SQL/TLS 1.2+"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "SQLAlchemy"
+              },
+              {
+                "description": "Реалізує ІГенераторСкрамблів (АдаптерWcaApi) та інтеграцію з WCA OAuth JWKS/refresh (патерн Adapter)",
+                "documentation": {},
+                "group": "Шар інфраструктури",
+                "id": "21",
+                "name": "Адаптер WCA API",
+                "properties": {
+                  "structurizr.dsl.identifier": "wcaAdapter"
+                },
+                "relationships": [
+                  {
+                    "description": "Отримує офіційні скрамбли головоломок",
+                    "destinationId": "6",
+                    "id": "69",
+                    "sourceId": "21",
+                    "tags": "Relationship",
+                    "technology": "JSON/HTTPS"
+                  },
+                  {
+                    "description": "Отримує ключі JWKS та оновлює OAuth-токени",
+                    "destinationId": "5",
+                    "id": "70",
+                    "sourceId": "21",
+                    "tags": "Relationship",
+                    "technology": "OIDC/HTTPS (JWKS)"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Python, httpx"
+              },
+              {
+                "description": "Завантажує та читає Opt-In MP4-реплеї з об'єктного сховища D8 (патерн Adapter)",
+                "documentation": {},
+                "group": "Шар інфраструктури",
+                "id": "22",
+                "name": "Адаптер сховища відео",
+                "properties": {
+                  "structurizr.dsl.identifier": "videoAdapter"
+                },
+                "relationships": [
+                  {
+                    "description": "Асинхронно архівує та читає MP4-відеореплеї",
+                    "destinationId": "25",
+                    "id": "71",
+                    "sourceId": "22",
+                    "tags": "Relationship,Async",
+                    "technology": "S3/HTTPS"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Python, boto3"
+              },
+              {
+                "description": "Публікує асинхронні події генерації звітів та експорту датасетів у брокер (патерн Adapter)",
+                "documentation": {},
+                "group": "Шар інфраструктури",
+                "id": "23",
+                "name": "Адаптер черги задач",
+                "properties": {
+                  "structurizr.dsl.identifier": "queueAdapter"
+                },
+                "relationships": [
+                  {
+                    "description": "Публікує події у потік фонових задач",
+                    "destinationId": "26",
+                    "id": "72",
+                    "sourceId": "23",
+                    "tags": "Relationship,Async",
+                    "technology": "Redis/TLS"
+                  }
+                ],
+                "tags": "Element,Component",
+                "technology": "Python, redis-py"
+              }
+            ],
+            "description": "Реалізує бізнес-логіку UC-01–UC-09, аналіз CFOP і валідацію WCA, агрегації Ao5–Ao1000, авторизацію й контроль ролей",
+            "documentation": {},
+            "id": "10",
+            "name": "Cube Lookahead API",
+            "properties": {
+              "structurizr.dsl.identifier": "api"
+            },
+            "relationships": [
+              {
+                "description": "Перевіряє підпис токенів та виконує оновлення токенів",
+                "destinationId": "5",
+                "id": "42",
+                "sourceId": "10",
+                "tags": "Relationship",
+                "technology": "OIDC/HTTPS (JWKS)"
+              },
+              {
+                "description": "Запитує офіційні скрамбли перед початком збірки",
+                "destinationId": "6",
+                "id": "43",
+                "sourceId": "10",
+                "tags": "Relationship",
+                "technology": "JSON/HTTPS"
+              },
+              {
+                "description": "Читає довідники, записує сесії, спроби, мікро-спліти й метадані",
+                "destinationId": "24",
+                "id": "44",
+                "sourceId": "10",
+                "tags": "Relationship",
+                "technology": "SQL/TLS 1.2+"
+              },
+              {
+                "description": "Асинхронно архівує та видає Opt-In MP4-відеореплеї",
+                "destinationId": "25",
+                "id": "45",
+                "sourceId": "10",
+                "tags": "Relationship,Async",
+                "technology": "S3/HTTPS"
+              },
+              {
+                "description": "Публікує події генерації звітів та експорту датасетів",
+                "destinationId": "26",
+                "id": "46",
+                "sourceId": "10",
+                "tags": "Relationship,Async",
+                "technology": "Redis/TLS"
+              }
+            ],
+            "tags": "Element,Container",
+            "technology": "Python, FastAPI (модульний моноліт)"
+          },
+          {
+            "description": "8 таблиць ЛР № 4 + розширення ЛР № 8: Timeline_Comment (FR-15) та User_Consent (CON-02–CON-04)",
+            "documentation": {},
+            "id": "24",
+            "name": "База даних cube_lookahead",
+            "properties": {
+              "structurizr.dsl.identifier": "db"
+            },
+            "tags": "Element,Container,Database",
+            "technology": "MySQL 8"
+          },
+          {
+            "description": "Зберігає Opt-In MP4-відеореплеї розмічених збірок (файловий архів D8 із ЛР № 3)",
+            "documentation": {},
+            "id": "25",
+            "name": "Сховище відеореплеїв",
+            "properties": {
+              "structurizr.dsl.identifier": "videoStorage"
+            },
+            "tags": "Element,Container,Storage",
+            "technology": "MinIO (S3-сумісне)"
+          },
+          {
+            "description": "Буферизує події побудови кореляційних звітів, пакетних перерахунків та експорту датасетів",
+            "documentation": {},
+            "id": "26",
+            "name": "Черга фонових задач",
+            "properties": {
+              "structurizr.dsl.identifier": "queue"
+            },
+            "tags": "Element,Container,Queue",
+            "technology": "Redis Streams"
+          },
+          {
+            "description": "Асинхронно формує CSV/JSON датасети для дослідників (UC-08) і кореляційні звіти екіпірування (UC-05)",
+            "documentation": {},
+            "id": "27",
+            "name": "Фоновий обробник звітів та експорту",
+            "properties": {
+              "structurizr.dsl.identifier": "worker"
+            },
+            "relationships": [
+              {
+                "description": "Зчитує фонові задачі обробки звітів і датасетів",
+                "destinationId": "26",
+                "id": "47",
+                "sourceId": "27",
+                "tags": "Relationship,Async",
+                "technology": "Redis/TLS"
+              },
+              {
+                "description": "Читає часові ряди й довідники для агрегації звітів та експорту",
+                "destinationId": "24",
+                "id": "48",
+                "sourceId": "27",
+                "tags": "Relationship",
+                "technology": "SQL/TLS 1.2+"
+              }
+            ],
+            "tags": "Element,Container",
+            "technology": "Python (фоновий процес)"
+          }
+        ],
+        "description": "Аналітична інформаційна система комп'ютерного зору для трекінгу моторики рук спідкуберів та аналізу мікро-сплітів",
+        "documentation": {},
+        "id": "8",
+        "name": "Cube Lookahead",
+        "properties": {
+          "structurizr.dsl.identifier": "cl"
+        },
+        "relationships": [
+          {
+            "description": "Автентифікує спортсменів та імпортує офіційний WCA ID",
+            "destinationId": "5",
+            "id": "32",
+            "sourceId": "8",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Отримує офіційні турнірні алгоритми перемішування (скрамбли)",
+            "destinationId": "6",
+            "id": "33",
+            "sourceId": "8",
+            "tags": "Relationship"
+          }
+        ],
+        "tags": "Element,Software System"
+      }
+    ]
+  },
+  "name": "Cube Lookahead",
+  "properties": {
+    "structurizr.inspection.error": "34",
+    "structurizr.dsl": "d29ya3NwYWNlICJDdWJlIExvb2thaGVhZCIgItCQ0YDRhdGW0YLQtdC60YLRg9GA0L3QsCDQvNC+0LTQtdC70YwgQzQg0LDQvdCw0LvRltGC0LjRh9C90L7RlyDQhtChINC60L7QvNC/J9GO0YLQtdGA0L3QvtCz0L4g0LfQvtGA0YMg0LTQu9GPINGC0YDQtdC60ZbQvdCz0YMg0LzQvtGC0L7RgNC40LrQuCDRgNGD0Log0YHQv9GW0LTQutGD0LHQtdGA0ZbQsiDRgtCwINCw0L3QsNC70ZbQt9GDINC80ZbQutGA0L4t0YHQv9C70ZbRgtGW0LIiIHsKCiAgIWltcGxpZWRSZWxhdGlvbnNoaXBzIGZhbHNlCgogIG1vZGVsIHsKICAgIC8vINCe0YHQvtCx0LggLSDQvtGB0L3QvtCy0L3RliDQsNC60YLQvtGA0Lgg0Lcg0JvQoCDihJYgNiAo0L/QvtGF0L7QtNC20LXQvdC90Y86IFNULTAxLCBTVC0wMywgU1QtMDQsIFNULTA3INGW0Lcg0JvQoCDihJYgMSkKICAgIGF0aGxldGUgPSBwZXJzb24gItCh0L/QvtGA0YLRgdC80LXQvSIgItCf0YDQvtCy0L7QtNC40YLRjCDRgtGA0LXQvdGD0LLQsNC70YzQvdGWINC30LHRltGA0LrQuCwg0LDQvdCw0LvRltC30YPRlCDQvNGW0LrRgNC+LdGB0L/Qu9GW0YLQuCDRgtCwINC10LrRgdC/0L7RgNGC0YPRlCDRgNC+0LfQvNGW0YfQtdC90ZYgc2xvdy1tbyDQstGW0LTQtdC+IgogICAgY29hY2ggPSBwZXJzb24gItCi0YDQtdC90LXRgCIgItCf0LXRgNC10LPQu9GP0LTQsNGUINCw0L3QsNC70ZbRgtC40LrRgyDQuSDRgNC10L/Qu9C10Zcg0L/RgNC40LIn0Y/Qt9Cw0L3QuNGFINGD0YfQvdGW0LIsINC30LDQu9C40YjQsNGUINC60L7QvNC10L3RgtCw0YDRliDQvdCwINGC0LDQudC80LvQsNC50L3RliIKICAgIGFkbWluID0gcGVyc29uICLQkNC00LzRltC90ZbRgdGC0YDQsNGC0L7RgCIgItCa0LXRgNGD0ZQg0LPQu9C+0LHQsNC70YzQvdC40LzQuCDQtNC+0LLRltC00L3QuNC60LDQvNC4INC10LrRltC/0ZbRgNGD0LLQsNC90L3Rjywg0L/QsNGC0LXRgNC90ZbQsiBDRk9QINGC0LAg0L/RgNCw0LLQuNC7IFdDQSIKICAgIHJlc2VhcmNoZXIgPSBwZXJzb24gItCU0L7RgdC70ZbQtNC90LjQuiIgItCX0LDQstCw0L3RgtCw0LbRg9GUINC30L3QtdC+0YHQvtCx0LvQtdC90ZYg0LTQsNGC0LDRgdC10YLQuCDRh9Cw0YHQvtCy0LjRhSDRgNGP0LTRltCyINC00LvRjyBNTC3QsNC90LDQu9GW0LfRgyIKCiAgICAvLyDQl9C+0LLQvdGW0YjQvdGWINGB0LjRgdGC0LXQvNC4IC0g0LTRgNGD0LPQvtGA0Y/QtNC90ZYg0LDQutGC0L7RgNC4INC3INCb0KAg4oSWIDYgKEVTLTAxLCBFUy0wMiwgRVMtMDMg0ZbQtyDQm9CgIOKEliAxKQogICAgd2NhT0F1dGggPSBzb2Z0d2FyZVN5c3RlbSAiV0NBIE9BdXRoIiAi0JfQvtCy0L3RltGI0L3RjyDRgdC70YPQttCx0LAg0ZbQtNC10L3RgtC40YTRltC60LDRhtGW0Zcg0YLQsCDQsNCy0YLQvtGA0LjQt9Cw0YbRltGXINGB0L/QvtGA0YLRgdC80LXQvdGW0LIg0LfQsCDQvtGE0ZbRhtGW0LnQvdC40LwgV0NBIElEIChFUy0wMikiICJFeHRlcm5hbCIKICAgIHdjYUFwaSA9IHNvZnR3YXJlU3lzdGVtICJXQ0EgUHVibGljIEFQSSIgItCX0L7QstC90ZbRiNC90ZbQuSDRgdC10YDQstGW0YEg0LPQtdC90LXRgNCw0YbRltGXINC+0YTRltGG0ZbQudC90LjRhSDRgtGD0YDQvdGW0YDQvdC40YUg0LDQu9Cz0L7RgNC40YLQvNGW0LIg0L/QtdGA0LXQvNGW0YjRg9Cy0LDQvdC90Y8gKEVTLTAxKSIgIkV4dGVybmFsIgogICAgaHdUaW1lciA9IHNvZnR3YXJlU3lzdGVtICLQkNC/0LDRgNCw0YLQvdC40Lkg0YLQsNC50LzQtdGAIiAi0KHQtdC90YHQvtGA0L3QuNC5INGC0LDQudC80LXRgCBTdGFja21hdCDQsNCx0L4g0LrQu9Cw0LLRltCw0YLRg9GA0LAg0LTQu9GPINGE0ZbQt9C40YfQvdC+0LPQviDRgtGA0LjQs9C10YDQsCDRgdGC0LDRgNGC0YMg0Lkg0LfRg9C/0LjQvdC60Lgg0LfQsdGW0YDQutC4IChFUy0wMykiICJFeHRlcm5hbCIKCiAgICAvLyDQoNC+0LfRgNC+0LHQu9GO0LLQsNC90LAg0ZbQvdGE0L7RgNC80LDRhtGW0LnQvdCwINGB0LjRgdGC0LXQvNCwCiAgICBjbCA9IHNvZnR3YXJlU3lzdGVtICJDdWJlIExvb2thaGVhZCIgItCQ0L3QsNC70ZbRgtC40YfQvdCwINGW0L3RhNC+0YDQvNCw0YbRltC50L3QsCDRgdC40YHRgtC10LzQsCDQutC+0LzQvyfRjtGC0LXRgNC90L7Qs9C+INC30L7RgNGDINC00LvRjyDRgtGA0LXQutGW0L3Qs9GDINC80L7RgtC+0YDQuNC60Lgg0YDRg9C6INGB0L/RltC00LrRg9Cx0LXRgNGW0LIg0YLQsCDQsNC90LDQu9GW0LfRgyDQvNGW0LrRgNC+LdGB0L/Qu9GW0YLRltCyIiB7CiAgICAgIHdlYiA9IGNvbnRhaW5lciAi0JLQtdCxLdC30LDRgdGC0L7RgdGD0L3QvtC6IChTUEEgKyBDVi3QvNC+0LTRg9C70YwpIiAiVUkg0LTQu9GPIDQg0YDQvtC70LXQuSwgM0Qt0YLRgNC10LrRltC90LMgMyDQutCw0LzQtdGAIDYwIEZQUywgc2xvdy1tbyDRgNC10L3QtNC10YDQuNC90LMsINGC0LDQudC80LDRg9GCIDUg0YXQsiDRliDQvtGE0LvQsNC50L0t0LrQtdGIIiAiVHlwZVNjcmlwdCwgUmVhY3QsIFdlYlJUQywgTWVkaWFQaXBlIFdBU00sIEluZGV4ZWREQiIgIkJyb3dzZXIiCgogICAgICBhcGkgPSBjb250YWluZXIgIkN1YmUgTG9va2FoZWFkIEFQSSIgItCg0LXQsNC70ZbQt9GD0ZQg0LHRltC30L3QtdGBLdC70L7Qs9GW0LrRgyBVQy0wMeKAk1VDLTA5LCDQsNC90LDQu9GW0LcgQ0ZPUCDRliDQstCw0LvRltC00LDRhtGW0Y4gV0NBLCDQsNCz0YDQtdCz0LDRhtGW0ZcgQW814oCTQW8xMDAwLCDQsNCy0YLQvtGA0LjQt9Cw0YbRltGOINC5INC60L7QvdGC0YDQvtC70Ywg0YDQvtC70LXQuSIgIlB5dGhvbiwgRmFzdEFQSSAo0LzQvtC00YPQu9GM0L3QuNC5INC80L7QvdC+0LvRltGCKSIgewogICAgICAgIGdyb3VwICLQqNCw0YAg0L/RgNC10LTRgdGC0LDQstC70LXQvdC90Y8iIHsKICAgICAgICAgIGF1dGhGaWx0ZXIgPSBjb21wb25lbnQgItCk0ZbQu9GM0YLRgCDQsNCy0YLQtdC90YLQuNGE0ZbQutCw0YbRltGXINGC0LAg0YDQvtC70LXQuSIgItCf0LXRgNC10LLRltGA0Y/RlCBKV1QvT0F1dGgt0YLQvtC60LXQvdC4INGC0LAg0L/RgNCw0LLQsCDQtNC+0YHRgtGD0L/RgyDRgNC+0LvQtdC5IChVQy0wMSwg0JrQvtGA0LjRgdGC0YPQstCw0Ycu0LzQsNGU0KDQvtC70YwoKSkiICJGYXN0QVBJIGRlcGVuZGVuY3ksIFB5SldUIgogICAgICAgICAgc29sdmVDdGwgPSBjb21wb25lbnQgItCa0L7QvdGC0YDQvtC70LXRgCDRgtGA0LXQvdGD0LLQsNC70YzQvdC40YUg0LfQsdGW0YDQvtC6IiAi0J/RgNC40LnQvNCw0ZQg0LfQsNC/0LjRgtC4INC/0ZbQtNCz0L7RgtC+0LLQutC4INGB0LXRgdGW0ZcsINC+0YLRgNC40LzQsNC90L3RjyDRgdC60YDQsNC80LHQu9CwINC5INGE0ZbQutGB0LDRhtGW0Zcg0YHQv9GA0L7QsSAoVUMtMDIpIiAiRmFzdEFQSSByb3V0ZXIiCiAgICAgICAgICBhbmFseXRpY3NDdGwgPSBjb21wb25lbnQgItCa0L7QvdGC0YDQvtC70LXRgCDQsNC90LDQu9GW0YLQuNC60Lgg0Lkg0YDQtdC/0LvQtdGX0LIiICLQndCw0LTQsNGUINGW0YHRgtC+0YDRltGOINC30LHRltGA0L7Quiwg0LfQstGW0YLQuCDQstC/0LvQuNCy0YMg0LXQutGW0L/RltGA0YPQstCw0L3QvdGPLCDQutC+0LzQtdC90YLQsNGA0ZYg0YLRgNC10L3QtdGA0LAg0YLQsCDRgNC10L/Qu9C10ZcgKFVDLTA04oCTVUMtMDcpIiAiRmFzdEFQSSByb3V0ZXIiCiAgICAgICAgICBkaWN0Q3RsID0gY29tcG9uZW50ICLQmtC+0L3RgtGA0L7Qu9C10YAg0LTQvtCy0ZbQtNC90LjQutGW0LIiICLQn9GA0LjQudC80LDRlCDQt9Cw0L/QuNGC0Lgg0LDQtNC80ZbQvdGW0YHRgtGA0YPQstCw0L3QvdGPINC00L7QstGW0LTQvdC40LrRltCyINC10LrRltC/0ZbRgNGD0LLQsNC90L3RjywgQ0ZPUCDRliDQv9GA0LDQstC40LsgV0NBIChVQy0wOSkiICJGYXN0QVBJIHJvdXRlciIKICAgICAgICAgIGV4cG9ydEN0bCA9IGNvbXBvbmVudCAi0JrQvtC90YLRgNC+0LvQtdGAINC10LrRgdC/0L7RgNGC0YMg0LTQsNC90LjRhSIgItCf0YDQuNC50LzQsNGUINC30LDQv9C40YLQuCDQvdCwINCy0LjQstCw0L3RgtCw0LbQtdC90L3RjyDQt9C90LXQvtGB0L7QsdC70LXQvdC40YUg0LTQsNGC0LDRgdC10YLRltCyINC00LvRjyDQtNC+0YHQu9GW0LTQvdC40LrRltCyIChVQy0wOCkiICJGYXN0QVBJIHJvdXRlciIKICAgICAgICB9CgogICAgICAgIGdyb3VwICLQqNCw0YAg0LfQsNGB0YLQvtGB0YPQvdC60YMg0Lkg0LTQvtC80LXQvdGDIiB7CiAgICAgICAgICBzb2x2ZU1nciA9IGNvbXBvbmVudCAi0JrQtdGA0YPQstCw0L3QvdGPINC30LHRltGA0LrQvtGOIiAi0JrQvtC+0YDQtNC40L3Rg9GUINC/0ZbQtNCz0L7RgtC+0LLQutGDINGB0LXRgdGW0ZcsINC30LDQv9C40YIg0YHQutGA0LDQvNCx0LvQsCwg0LfQsNC/0YPRgdC6INCw0L3QsNC70ZbQt9GDINGC0LAg0LfQsdC10YDQtdC20LXQvdC90Y8g0YHQv9GA0L7QsSAo0JrQtdGA0YPQstCw0L3QvdGP0JfQsdGW0YDQutC+0Y4sIFVDLTAyKSIgIlB5dGhvbi3QvNC+0LTRg9C70YwiCiAgICAgICAgICBhbmFseXNpc1N2YyA9IGNvbXBvbmVudCAi0KHQtdGA0LLRltGBINCw0L3QsNC70ZbQt9GDINC30LHRltGA0LrQuCIgItCS0LjQutC+0L3Rg9GUINC60LvQsNGB0LjRhNGW0LrQsNGG0ZbRjiDRh9C10YDQtdC3INC90LXQt9Cw0LvQtdC20L3RliDQv9C70LDQs9GW0L0t0LzQvtC00YPQu9GWINGE0LDQtyBDcm9zcy9GMkwvT0xML1BMTCwg0L/QvtGI0YPQuiDQv9Cw0YPQtyBsb29rLWFoZWFkINGWINCy0LDQu9GW0LTQsNGG0ZbRjiBXQ0EgKNCh0LXRgNCy0ZbRgdCQ0L3QsNC70ZbQt9GD0JfQsdGW0YDQutC4LCBVQy0wMywgUVItMDcpIiAiUHl0aG9uLdC80L7QtNGD0LvRjCIKICAgICAgICAgIGFuYWx5dGljc1N2YyA9IGNvbXBvbmVudCAi0KHQtdGA0LLRltGBINCw0L3QsNC70ZbRgtC40LrQuCDQuSDQutC+0LzQtdC90YLQsNGA0ZbQsiIgItCk0L7RgNC80YPRlCDRgNC+0LfQutCw0LTRgNC+0LLQutC4LCDQsNCz0YDQtdCz0LDRhtGW0ZcgQW814oCTQW8xMDAwLCDQutC+0LzQtdC90YLQsNGA0ZYg0YLQsCDRltC90ZbRhtGW0Y7RlCDQsNGB0LjQvdGF0YDQvtC90L3RliDQt9Cy0ZbRgtC4INC5INC10LrRgdC/0L7RgNGCIChVQy0wNOKAk1VDLTA4KSIgIlB5dGhvbi3QvNC+0LTRg9C70YwiCiAgICAgICAgICBkaWN0TWdyID0gY29tcG9uZW50ICLQmtC10YDRg9Cy0LDQvdC90Y8g0LTQvtCy0ZbQtNC90LjQutCw0LzQuCIgItCf0LXRgNC10LLRltGA0Y/RlCDQv9GA0LDQstCwINCw0LTQvNGW0L3RltGB0YLRgNCw0YLQvtGA0LAsINCy0LDQu9GW0LTRg9GUINGC0LAg0L7QvdC+0LLQu9GO0ZQg0LfQsNC/0LjRgdC4INC00L7QstGW0LTQvdC40LrRltCyICjQmtC10YDRg9Cy0LDQvdC90Y/QlNC+0LLRltC00L3QuNC60LDQvNC4LCBVQy0wOSkiICJQeXRob24t0LzQvtC00YPQu9GMIgogICAgICAgIH0KCiAgICAgICAgZ3JvdXAgItCo0LDRgCDRltC90YTRgNCw0YHRgtGA0YPQutGC0YPRgNC4IiB7CiAgICAgICAgICBteXNxbFJlcG9zID0gY29tcG9uZW50ICLQoNC10L/QvtC30LjRgtC+0YDRltGXIE15U1FMIiAi0KDQtdCw0LvRltC30YPRjtGC0Ywg0IbQoNC10L/QvtC30LjRgtC+0YDRltC50KHQtdGB0ZbQuSwg0IbQoNC10L/QvtC30LjRgtC+0YDRltC50J/RgNCw0LLQuNC7V0NBLCDRgNC10L/QvtC30LjRgtC+0YDRltGXIEVxdWlwbWVudCwgQ0ZPUF9QYXR0ZXJuLCBVc2VyLCDQutC+0LzQtdC90YLQsNGA0ZbQsiAoVGltZWxpbmVfQ29tbWVudCkg0YLQsCDQt9Cz0L7QtCAoVXNlcl9Db25zZW50KSAo0L/QsNGC0LXRgNC9IFJlcG9zaXRvcnkpIiAiU1FMQWxjaGVteSIKICAgICAgICAgIHdjYUFkYXB0ZXIgPSBjb21wb25lbnQgItCQ0LTQsNC/0YLQtdGAIFdDQSBBUEkiICLQoNC10LDQu9GW0LfRg9GUINCG0JPQtdC90LXRgNCw0YLQvtGA0KHQutGA0LDQvNCx0LvRltCyICjQkNC00LDQv9GC0LXRgFdjYUFwaSkg0YLQsCDRltC90YLQtdCz0YDQsNGG0ZbRjiDQtyBXQ0EgT0F1dGggSldLUy9yZWZyZXNoICjQv9Cw0YLQtdGA0L0gQWRhcHRlcikiICJQeXRob24sIGh0dHB4IgogICAgICAgICAgdmlkZW9BZGFwdGVyID0gY29tcG9uZW50ICLQkNC00LDQv9GC0LXRgCDRgdGF0L7QstC40YnQsCDQstGW0LTQtdC+IiAi0JfQsNCy0LDQvdGC0LDQttGD0ZQg0YLQsCDRh9C40YLQsNGUIE9wdC1JbiBNUDQt0YDQtdC/0LvQtdGXINC3INC+0LEn0ZTQutGC0L3QvtCz0L4g0YHRhdC+0LLQuNGJ0LAgRDggKNC/0LDRgtC10YDQvSBBZGFwdGVyKSIgIlB5dGhvbiwgYm90bzMiCiAgICAgICAgICBxdWV1ZUFkYXB0ZXIgPSBjb21wb25lbnQgItCQ0LTQsNC/0YLQtdGAINGH0LXRgNCz0Lgg0LfQsNC00LDRhyIgItCf0YPQsdC70ZbQutGD0ZQg0LDRgdC40L3RhdGA0L7QvdC90ZYg0L/QvtC00ZbRlyDQs9C10L3QtdGA0LDRhtGW0Zcg0LfQstGW0YLRltCyINGC0LAg0LXQutGB0L/QvtGA0YLRgyDQtNCw0YLQsNGB0LXRgtGW0LIg0YMg0LHRgNC+0LrQtdGAICjQv9Cw0YLQtdGA0L0gQWRhcHRlcikiICJQeXRob24sIHJlZGlzLXB5IgogICAgICAgIH0KICAgICAgfQoKICAgICAgZGIgPSBjb250YWluZXIgItCR0LDQt9CwINC00LDQvdC40YUgY3ViZV9sb29rYWhlYWQiICI4INGC0LDQsdC70LjRhtGMINCb0KAg4oSWIDQgKyDRgNC+0LfRiNC40YDQtdC90L3RjyDQm9CgIOKEliA4OiBUaW1lbGluZV9Db21tZW50IChGUi0xNSkg0YLQsCBVc2VyX0NvbnNlbnQgKENPTi0wMuKAk0NPTi0wNCkiICJNeVNRTCA4IiAiRGF0YWJhc2UiCiAgICAgIHZpZGVvU3RvcmFnZSA9IGNvbnRhaW5lciAi0KHRhdC+0LLQuNGJ0LUg0LLRltC00LXQvtGA0LXQv9C70LXRl9CyIiAi0JfQsdC10YDRltCz0LDRlCBPcHQtSW4gTVA0LdCy0ZbQtNC10L7RgNC10L/Qu9C10Zcg0YDQvtC30LzRltGH0LXQvdC40YUg0LfQsdGW0YDQvtC6ICjRhNCw0LnQu9C+0LLQuNC5INCw0YDRhdGW0LIgRDgg0ZbQtyDQm9CgIOKEliAzKSIgIk1pbklPIChTMy3RgdGD0LzRltGB0L3QtSkiICJTdG9yYWdlIgogICAgICBxdWV1ZSA9IGNvbnRhaW5lciAi0KfQtdGA0LPQsCDRhNC+0L3QvtCy0LjRhSDQt9Cw0LTQsNGHIiAi0JHRg9GE0LXRgNC40LfRg9GUINC/0L7QtNGW0Zcg0L/QvtCx0YPQtNC+0LLQuCDQutC+0YDQtdC70Y/RhtGW0LnQvdC40YUg0LfQstGW0YLRltCyLCDQv9Cw0LrQtdGC0L3QuNGFINC/0LXRgNC10YDQsNGF0YPQvdC60ZbQsiDRgtCwINC10LrRgdC/0L7RgNGC0YMg0LTQsNGC0LDRgdC10YLRltCyIiAiUmVkaXMgU3RyZWFtcyIgIlF1ZXVlIgogICAgICB3b3JrZXIgPSBjb250YWluZXIgItCk0L7QvdC+0LLQuNC5INC+0LHRgNC+0LHQvdC40Log0LfQstGW0YLRltCyINGC0LAg0LXQutGB0L/QvtGA0YLRgyIgItCQ0YHQuNC90YXRgNC+0L3QvdC+INGE0L7RgNC80YPRlCBDU1YvSlNPTiDQtNCw0YLQsNGB0LXRgtC4INC00LvRjyDQtNC+0YHQu9GW0LTQvdC40LrRltCyIChVQy0wOCkg0ZYg0LrQvtGA0LXQu9GP0YbRltC50L3RliDQt9Cy0ZbRgtC4INC10LrRltC/0ZbRgNGD0LLQsNC90L3RjyAoVUMtMDUpIiAiUHl0aG9uICjRhNC+0L3QvtCy0LjQuSDQv9GA0L7RhtC10YEpIgogICAgfQoKICAgIC8vINCg0ZbQstC10L3RjCAxIC0g0YHQuNGB0YLQtdC80L3QuNC5INC60L7QvdGC0LXQutGB0YIgKNCx0LXQtyDRgtC10YXQvdC+0LvQvtCz0ZbQuSDRliDQv9GA0L7RgtC+0LrQvtC70ZbQsikKICAgIGF0aGxldGUgLT4gY2wgItCf0YDQvtCy0L7QtNC40YLRjCDRgtGA0LXQvdGD0LLQsNC70YzQvdGWINC30LHRltGA0LrQuCwg0LDQvdCw0LvRltC30YPRlCDQvNGW0LrRgNC+LdGB0L/Qu9GW0YLQuCDRgtCwINC10LrRgdC/0L7RgNGC0YPRlCDQstGW0LTQtdC+IgogICAgY29hY2ggLT4gY2wgItCf0LXRgNC10LPQu9GP0LTQsNGUINCw0L3QsNC70ZbRgtC40LrRgyDRg9GH0L3RltCyINGWINC30LDQu9C40YjQsNGUINC60L7QvNC10L3RgtCw0YDRliDQvdCwINGC0LDQudC80LvQsNC50L3RliIKICAgIGFkbWluIC0+IGNsICLQntC90L7QstC70Y7RlCDQs9C70L7QsdCw0LvRjNC90ZYg0LTQvtCy0ZbQtNC90LjQutC4INC10LrRltC/0ZbRgNGD0LLQsNC90L3Rjywg0L/QsNGC0LXRgNC90ZbQsiBDRk9QINGC0LAg0L/RgNCw0LLQuNC7IFdDQSIKICAgIHJlc2VhcmNoZXIgLT4gY2wgItCX0LDQstCw0L3RgtCw0LbRg9GUINC30L3QtdC+0YHQvtCx0LvQtdC90ZYg0LTQsNGC0LDRgdC10YLQuCDRh9Cw0YHQvtCy0LjRhSDRgNGP0LTRltCyINC00LvRjyDQtNC+0YHQu9GW0LTQttC10L3RjCIKICAgIGNsIC0+IHdjYU9BdXRoICLQkNCy0YLQtdC90YLQuNGE0ZbQutGD0ZQg0YHQv9C+0YDRgtGB0LzQtdC90ZbQsiDRgtCwINGW0LzQv9C+0YDRgtGD0ZQg0L7RhNGW0YbRltC50L3QuNC5IFdDQSBJRCIKICAgIGNsIC0+IHdjYUFwaSAi0J7RgtGA0LjQvNGD0ZQg0L7RhNGW0YbRltC50L3RliDRgtGD0YDQvdGW0YDQvdGWINCw0LvQs9C+0YDQuNGC0LzQuCDQv9C10YDQtdC80ZbRiNGD0LLQsNC90L3RjyAo0YHQutGA0LDQvNCx0LvQuCkiCiAgICBod1RpbWVyIC0+IGNsICLQn9C+0LTQsNGUINCw0L/QsNGA0LDRgtC90LjQuSDRgtGA0LjQs9C10YAg0YHRgtCw0YDRgtGDINC5INC30YPQv9C40L3QutC4INC30LDQv9C40YHRgyDQt9Cx0ZbRgNC60LgiCgogICAgLy8g0KDRltCy0LXQvdGMIDIgLSDQutC+0L3RgtC10LnQvdC10YDQuCAo0ZbQtyDQt9Cw0LfQvdCw0YfQtdC90L3Rj9C8INC/0YDQuNC30L3QsNGH0LXQvdC90Y8g0ZYg0L/RgNC+0YLQvtC60L7Qu9GDKQogICAgYXRobGV0ZSAtPiB3ZWIgItCf0YDQvtCy0L7QtNC40YLRjCDRgtGA0LXQvdGD0LLQsNC90L3Rjywg0L/QtdGA0LXQs9C70Y/QtNCw0ZQgc2xvdy1tbyDRgNC10L/Qu9C10Zcg0YLQsCDQt9Cy0ZbRgtC4IiAiSFRUUFMiCiAgICBjb2FjaCAtPiB3ZWIgItCf0LXRgNC10LPQu9GP0LTQsNGUINGB0YLQsNGC0LjRgdGC0LjQutGDINGD0YfQvdGW0LIg0ZYg0LTQvtC00LDRlCDQvNCw0YDQutC10YDQuCDQvdCwINGC0LDQudC80LvQsNC50L3RliIgIkhUVFBTIgogICAgYWRtaW4gLT4gd2ViICLQmtC10YDRg9GUINC00L7QstGW0LTQvdC40LrQsNC80Lgg0LPQvtC70L7QstC+0LvQvtC80L7Quiwg0L/QsNGC0LXRgNC90ZbQsiDRliDQv9GA0LDQstC40LsgV0NBIiAiSFRUUFMiCiAgICByZXNlYXJjaGVyIC0+IHdlYiAi0JfQsNC/0LjRgtGD0ZQg0YLQsCDQt9Cw0LLQsNC90YLQsNC20YPRlCDQt9C90LXQvtGB0L7QsdC70LXQvdGWINCy0LjQsdGW0YDQutC4INC00LDQvdC40YUiICJIVFRQUyIKICAgIGh3VGltZXIgLT4gd2ViICLQn9C10YDQtdC00LDRlCDRgdC40LPQvdCw0LvQuCDRgdGC0LDRgNGC0YMg0YLQsCDQt9GD0L/QuNC90LrQuCDQt9Cx0ZbRgNC60LgiICJXZWJISUQvVVNCLCBLZXlib2FyZCBBUEkiCiAgICB3ZWIgLT4gd2NhT0F1dGggItCf0LXRgNC10L3QsNC/0YDQsNCy0LvRj9GUINC60L7RgNC40YHRgtGD0LLQsNGH0LAg0L3QsCDQstGF0ZbQtCDRh9C10YDQtdC3IFdDQSBJRCIgIk9JREMvSFRUUFMiCiAgICB3ZWIgLT4gYXBpICLQn9C10YDQtdC00LDRlCDQvtGG0LjRhNGA0L7QstCw0L3RliAzRC3QutC+0L7RgNC00LjQvdCw0YLQuCwg0L/QsNGA0LDQvNC10YLRgNC4INGB0LXRgdGW0Lkg0YLQsCDQvtGC0YDQuNC80YPRlCDQsNC90LDQu9GW0YLQuNC60YMiICJKU09OL0hUVFBTIgogICAgYXBpIC0+IHdjYU9BdXRoICLQn9C10YDQtdCy0ZbRgNGP0ZQg0L/RltC00L/QuNGBINGC0L7QutC10L3RltCyINGC0LAg0LLQuNC60L7QvdGD0ZQg0L7QvdC+0LLQu9C10L3QvdGPINGC0L7QutC10L3RltCyIiAiT0lEQy9IVFRQUyAoSldLUykiCiAgICBhcGkgLT4gd2NhQXBpICLQl9Cw0L/QuNGC0YPRlCDQvtGE0ZbRhtGW0LnQvdGWINGB0LrRgNCw0LzQsdC70Lgg0L/QtdGA0LXQtCDQv9C+0YfQsNGC0LrQvtC8INC30LHRltGA0LrQuCIgIkpTT04vSFRUUFMiCiAgICBhcGkgLT4gZGIgItCn0LjRgtCw0ZQg0LTQvtCy0ZbQtNC90LjQutC4LCDQt9Cw0L/QuNGB0YPRlCDRgdC10YHRltGXLCDRgdC/0YDQvtCx0LgsINC80ZbQutGA0L4t0YHQv9C70ZbRgtC4INC5INC80LXRgtCw0LTQsNC90ZYiICJTUUwvVExTIDEuMisiCiAgICBhcGkgLT4gdmlkZW9TdG9yYWdlICLQkNGB0LjQvdGF0YDQvtC90L3QviDQsNGA0YXRltCy0YPRlCDRgtCwINCy0LjQtNCw0ZQgT3B0LUluIE1QNC3QstGW0LTQtdC+0YDQtdC/0LvQtdGXIiAiUzMvSFRUUFMiICJBc3luYyIKICAgIGFwaSAtPiBxdWV1ZSAi0J/Rg9Cx0LvRltC60YPRlCDQv9C+0LTRltGXINCz0LXQvdC10YDQsNGG0ZbRlyDQt9Cy0ZbRgtGW0LIg0YLQsCDQtdC60YHQv9C+0YDRgtGDINC00LDRgtCw0YHQtdGC0ZbQsiIgIlJlZGlzL1RMUyIgIkFzeW5jIgogICAgd29ya2VyIC0+IHF1ZXVlICLQl9GH0LjRgtGD0ZQg0YTQvtC90L7QstGWINC30LDQtNCw0YfRliDQvtCx0YDQvtCx0LrQuCDQt9Cy0ZbRgtGW0LIg0ZYg0LTQsNGC0LDRgdC10YLRltCyIiAiUmVkaXMvVExTIiAiQXN5bmMiCiAgICB3b3JrZXIgLT4gZGIgItCn0LjRgtCw0ZQg0YfQsNGB0L7QstGWINGA0Y/QtNC4INC5INC00L7QstGW0LTQvdC40LrQuCDQtNC70Y8g0LDQs9GA0LXQs9Cw0YbRltGXINC30LLRltGC0ZbQsiDRgtCwINC10LrRgdC/0L7RgNGC0YMiICJTUUwvVExTIDEuMisiCgogICAgLy8g0KDRltCy0LXQvdGMIDMgLSDQutC+0LzQv9C+0L3QtdC90YLQuCDQutC+0L3RgtC10LnQvdC10YDQsCBDdWJlIExvb2thaGVhZCBBUEkKICAgIHdlYiAtPiBhdXRoRmlsdGVyICLQndCw0LTRgdC40LvQsNGUIEFQSS3Qt9Cw0L/QuNGC0Lgg0Lcg0YLQvtC60LXQvdC+0Lwg0LTQvtGB0YLRg9C/0YMiICJKU09OL0hUVFBTIgogICAgYXV0aEZpbHRlciAtPiBzb2x2ZUN0bCAi0J/QtdGA0LXQtNCw0ZQg0LDQstGC0L7RgNC40LfQvtCy0LDQvdC40Lkg0LfQsNC/0LjRgiDRgtGA0LXQvdGD0LLQsNC70YzQvdC+0Zcg0LfQsdGW0YDQutC4IgogICAgYXV0aEZpbHRlciAtPiBhbmFseXRpY3NDdGwgItCf0LXRgNC10LTQsNGUINCw0LLRgtC+0YDQuNC30L7QstCw0L3QuNC5INC30LDQv9C40YIg0LDQvdCw0LvRltGC0LjQutC4INC5INGA0LXQv9C70LXRl9CyIgogICAgYXV0aEZpbHRlciAtPiBkaWN0Q3RsICLQn9C10YDQtdC00LDRlCDQsNCy0YLQvtGA0LjQt9C+0LLQsNC90LjQuSDQt9Cw0L/QuNGCINC60LXRgNGD0LLQsNC90L3RjyDQtNC+0LLRltC00L3QuNC60LDQvNC4IgogICAgYXV0aEZpbHRlciAtPiBleHBvcnRDdGwgItCf0LXRgNC10LTQsNGUINCw0LLRgtC+0YDQuNC30L7QstCw0L3QuNC5INC30LDQv9C40YIg0LXQutGB0L/QvtGA0YLRgyDQtNCw0YLQsNGB0LXRgtGW0LIiCiAgICBhdXRoRmlsdGVyIC0+IHdjYUFkYXB0ZXIgItCX0LDQv9C40YLRg9GUINCy0ZbQtNC60YDQuNGC0ZYg0LrQu9GO0YfRliBKV0tTINGC0LAg0L7QvdC+0LLQu9C10L3QvdGPIE9BdXRoLdGC0L7QutC10L3RltCyIgoKICAgIHNvbHZlQ3RsIC0+IHNvbHZlTWdyICLQlNC10LvQtdCz0YPRlCDQv9GW0LTQs9C+0YLQvtCy0LrRgyDRgdC10YHRltGXINGC0LAg0YTRltC60YHQsNGG0ZbRjiDRgdC/0YDQvtCx0LgiCiAgICBhbmFseXRpY3NDdGwgLT4gYW5hbHl0aWNzU3ZjICLQlNC10LvQtdCz0YPRlCDQv9C10YDQtdCz0LvRj9C0INCw0L3QsNC70ZbRgtC40LrQuCwg0LrQvtC80LXQvdGC0LDRgNGWLCDQt9Cy0ZbRgtC4INC5INC10LrRgdC/0L7RgNGCINGA0LXQv9C70LXRjiIKICAgIGRpY3RDdGwgLT4gZGljdE1nciAi0JTQtdC70LXQs9GD0ZQg0LLQsNC70ZbQtNCw0YbRltGOINGC0LAg0L7QvdC+0LLQu9C10L3QvdGPINC30LDQv9C40YHRltCyINC00L7QstGW0LTQvdC40LrRltCyIgogICAgZXhwb3J0Q3RsIC0+IGFuYWx5dGljc1N2YyAi0JTQtdC70LXQs9GD0ZQg0L/QvtGB0YLQsNC90L7QstC60YMg0LfQsNC00LDRh9GWINGE0L7RgNC80YPQstCw0L3QvdGPIENTVi9KU09OINC00LDRgtCw0YHQtdGC0YMiCgogICAgc29sdmVNZ3IgLT4gYW5hbHlzaXNTdmMgItCf0LXRgNC10LTQsNGUINC+0YbQuNGE0YDQvtCy0LDQvdGDINGB0L/RgNC+0LHRgyDQtNC70Y8g0LrQu9Cw0YHQuNGE0ZbQutCw0YbRltGXIENGT1Ag0YLQsCDQstCw0LvRltC00LDRhtGW0ZcgV0NBIgogICAgc29sdmVNZ3IgLT4gbXlzcWxSZXBvcyAi0KfQuNGC0LDRlCDRgtCwINC30LHQtdGA0ZbQs9Cw0ZQg0LDQs9GA0LXQs9Cw0YIg0YHQtdGB0ZbRlyDQuSDRgdC/0YDQvtCx0LgiCiAgICBzb2x2ZU1nciAtPiB3Y2FBZGFwdGVyICLQl9Cw0L/QuNGC0YPRlCDQvtGE0ZbRhtGW0LnQvdC40Lkg0YHQutGA0LDQvNCx0Lsg0LTQu9GPINC+0LHRgNCw0L3QvtGXINCz0L7Qu9C+0LLQvtC70L7QvNC60LgiCiAgICBzb2x2ZU1nciAtPiB2aWRlb0FkYXB0ZXIgItCf0LXRgNC10LTQsNGUIE1QNC3RgNC10L/Qu9C10Lkg0L3QsCDRhNC+0L3QvtCy0YMg0LDRgNGF0ZbQstCw0YbRltGOINC30LAgT3B0LUluINC30LPQvtC00L7RjiIgIiIgIkFzeW5jIgoKICAgIGFuYWx5c2lzU3ZjIC0+IG15c3FsUmVwb3MgItCn0LjRgtCw0ZQg0LDQutGC0LjQstC90ZYg0L/RgNCw0LLQuNC70LAgV0NBINGC0LAg0LXRgtCw0LvQvtC90L3RliDQv9Cw0YLQtdGA0L3QuCBDRk9QIgogICAgYW5hbHl0aWNzU3ZjIC0+IG15c3FsUmVwb3MgItCn0LjRgtCw0ZQg0YHQtdGB0ZbRlywg0LzRltC60YDQvi3RgdC/0LvRltGC0Lgg0YLQsCDQt9Cx0LXRgNGW0LPQsNGUINC60L7QvNC10L3RgtCw0YDRliDRgtGA0LXQvdC10YDQsCIKICAgIGFuYWx5dGljc1N2YyAtPiB2aWRlb0FkYXB0ZXIgItCn0LjRgtCw0ZQg0LzQtdGC0LDQtNCw0L3RliDRgtCwINGE0L7RgNC80YPRlCDQv9C+0YHQuNC70LDQvdC90Y8g0L3QsCBNUDQt0YDQtdC/0LvQtdGXIgogICAgYW5hbHl0aWNzU3ZjIC0+IHF1ZXVlQWRhcHRlciAi0J/QtdGA0LXQtNCw0ZQg0L/QvtC00ZbRjiDRhNC+0YDQvNGD0LLQsNC90L3RjyDQt9Cy0ZbRgtGDINCw0LHQviDQtdC60YHQv9C+0YDRgtGDIiAiIiAiQXN5bmMiCiAgICBkaWN0TWdyIC0+IG15c3FsUmVwb3MgItCf0LXRgNC10LLRltGA0Y/RlCDRg9C90ZbQutCw0LvRjNC90ZbRgdGC0Ywg0YLQsCDQvtC90L7QstC70Y7RlCDQt9Cw0L/QuNGB0Lgg0LTQvtCy0ZbQtNC90LjQutGW0LIiCgogICAgbXlzcWxSZXBvcyAtPiBkYiAi0JLQuNC60L7QvdGD0ZQg0YLRgNCw0L3Qt9Cw0LrRhtGW0LnQvdGWIFNRTC3Qt9Cw0L/QuNGC0Lgg0LTQviAxMCDRgtCw0LHQu9C40YbRjCDQkdCUIiAiU1FML1RMUyAxLjIrIgogICAgd2NhQWRhcHRlciAtPiB3Y2FBcGkgItCe0YLRgNC40LzRg9GUINC+0YTRltGG0ZbQudC90ZYg0YHQutGA0LDQvNCx0LvQuCDQs9C+0LvQvtCy0L7Qu9C+0LzQvtC6IiAiSlNPTi9IVFRQUyIKICAgIHdjYUFkYXB0ZXIgLT4gd2NhT0F1dGggItCe0YLRgNC40LzRg9GUINC60LvRjtGH0ZYgSldLUyDRgtCwINC+0L3QvtCy0LvRjtGUIE9BdXRoLdGC0L7QutC10L3QuCIgIk9JREMvSFRUUFMgKEpXS1MpIgogICAgdmlkZW9BZGFwdGVyIC0+IHZpZGVvU3RvcmFnZSAi0JDRgdC40L3RhdGA0L7QvdC90L4g0LDRgNGF0ZbQstGD0ZQg0YLQsCDRh9C40YLQsNGUIE1QNC3QstGW0LTQtdC+0YDQtdC/0LvQtdGXIiAiUzMvSFRUUFMiICJBc3luYyIKICAgIHF1ZXVlQWRhcHRlciAtPiBxdWV1ZSAi0J/Rg9Cx0LvRltC60YPRlCDQv9C+0LTRltGXINGDINC/0L7RgtGW0Log0YTQvtC90L7QstC40YUg0LfQsNC00LDRhyIgIlJlZGlzL1RMUyIgIkFzeW5jIgoKICAgIC8vINCg0L7Qt9Cz0L7RgNGC0LDQvdC90Y8gKNGB0LXRgNC10LTQvtCy0LjRidC1IFByb2R1Y3Rpb24pCiAgICBwcm9kID0gZGVwbG95bWVudEVudmlyb25tZW50ICJQcm9kdWN0aW9uIiB7CiAgICAgIGRlcGxveW1lbnROb2RlICLQn9GA0LjRgdGC0YDRltC5INC60L7RgNC40YHRgtGD0LLQsNGH0LAiICIiICLQn9CaL9C90L7Rg9GC0LHRg9C6LCAzIFVTQi3QutCw0LzQtdGA0LggNjAgRlBTLCBTdGFja21hdCwg0LHRgNCw0YPQt9C10YAgV2ViR0wvV0FTTSIgewogICAgICAgIHdlYkluc3QgPSBjb250YWluZXJJbnN0YW5jZSB3ZWIKICAgICAgfQoKICAgICAgZGVwbG95bWVudE5vZGUgItCl0LzQsNGA0L3QuNC5INC60LvQsNGB0YLQtdGAIC8gVlBTIiAiIiAi0JLQuNC00ZbQu9C10L3QsCDQv9GA0LjQstCw0YLQvdCwINC80LXRgNC10LbQsCIgewogICAgICAgIGRlcGxveW1lbnROb2RlICLQodC10YDQstC10YAg0LfQsNGB0YLQvtGB0YPQvdC60ZbQsiIgIiIgIlVidW50dSBTZXJ2ZXIgMjQuMDQgTFRTLCBEb2NrZXIgRW5naW5lIiB7CiAgICAgICAgICBwcm94eSA9IGluZnJhc3RydWN0dXJlTm9kZSAi0JfQstC+0YDQvtGC0L3QuNC5INC/0YDQvtC60YHRliIgItCi0LXRgNC80ZbQvdCw0YbRltGPIFRMUyAxLjIrIChRUi0wNCksINGA0L7Qt9C00LDRh9CwINGB0YLQsNGC0LjQutC4IFNQQSwg0LzQsNGA0YjRgNGD0YLQuNC30LDRhtGW0Y8gL2FwaSIgIm5naW54IgogICAgICAgICAgYXBpSW5zdCA9IGNvbnRhaW5lckluc3RhbmNlIGFwaQogICAgICAgICAgcXVldWVJbnN0ID0gY29udGFpbmVySW5zdGFuY2UgcXVldWUKICAgICAgICAgIHdvcmtlckluc3QgPSBjb250YWluZXJJbnN0YW5jZSB3b3JrZXIKICAgICAgICB9CgogICAgICAgIGRlcGxveW1lbnROb2RlICLQodC10YDQstC10YAg0LTQsNC90LjRhSIgIiIgIlVidW50dSBTZXJ2ZXIgMjQuMDQgTFRTIiB7CiAgICAgICAgICBkZXBsb3ltZW50Tm9kZSAi0KHQmtCR0JQiICIiICJNeVNRTCA4IENvbW11bml0eSBTZXJ2ZXIiIHsKICAgICAgICAgICAgZGJJbnN0ID0gY29udGFpbmVySW5zdGFuY2UgZGIKICAgICAgICAgIH0KCiAgICAgICAgICBkZXBsb3ltZW50Tm9kZSAi0J7QsSfRlNC60YLQvdC1INGB0YXQvtCy0LjRidC1IiAiIiAiTWluSU8gU2VydmVyIiB7CiAgICAgICAgICAgIHZpZGVvU3RvcmFnZUluc3QgPSBjb250YWluZXJJbnN0YW5jZSB2aWRlb1N0b3JhZ2UKICAgICAgICAgIH0KICAgICAgICB9CiAgICAgIH0KICAgIH0KCiAgICB3ZWJJbnN0IC0+IHByb3h5ICLQl9Cw0LLQsNC90YLQsNC20YPRlCBTUEEg0YLQsCDQvdCw0LTRgdC40LvQsNGUIEFQSS3Qt9Cw0L/QuNGC0LgiICJIVFRQUyAoVExTIDEuMispLCDQv9C+0YDRgiA0NDMiCiAgICBwcm94eSAtPiBhcGlJbnN0ICLQn9GA0L7QutGB0YPRlCDQt9Cw0L/QuNGC0Lgg0LTQviDQsdC10LrQtdC90LTRgyIgIkhUVFBTIChUTFMgMS4yKyksINC/0L7RgNGCIDg0NDMiCiAgfQoKICB2aWV3cyB7CiAgICBzeXN0ZW1Db250ZXh0IGNsICJDb250ZXh0IiAi0JTRltCw0LPRgNCw0LzQsCDRgdC40YHRgtC10LzQvdC+0LPQviDQutC+0L3RgtC10LrRgdGC0YMg0YHQuNGB0YLQtdC80LggQ3ViZSBMb29rYWhlYWQiIHsKICAgICAgaW5jbHVkZSAqCiAgICAgIC8vYXV0b0xheW91dCBscgogICAgfQoKICAgIGNvbnRhaW5lciBjbCAiQ29udGFpbmVycyIgItCU0ZbQsNCz0YDQsNC80LAg0LrQvtC90YLQtdC50L3QtdGA0ZbQsiDRgdC40YHRgtC10LzQuCBDdWJlIExvb2thaGVhZCIgewogICAgICBpbmNsdWRlICoKICAgICAgLy9hdXRvTGF5b3V0IHRiCiAgICB9CgogICAgY29tcG9uZW50IGFwaSAiQ29tcG9uZW50cyIgItCU0ZbQsNCz0YDQsNC80LAg0LrQvtC80L/QvtC90LXQvdGC0ZbQsiDQutC+0L3RgtC10LnQvdC10YDQsCBDdWJlIExvb2thaGVhZCBBUEkiIHsKICAgICAgaW5jbHVkZSAqCiAgICAgIGV4Y2x1ZGUgcmVsYXRpb25zaGlwPT13ZWItPndjYU9BdXRoCiAgICAgIC8vYXV0b0xheW91dCB0YgogICAgfQoKICAgIGR5bmFtaWMgY2wgIlVDMDIiICLQlNC40L3QsNC80ZbRh9C90LAg0LTRltCw0LPRgNCw0LzQsCBVQy0wMiDCq9Cf0YDQvtCy0LXRgdGC0Lgg0YLRgNC10L3Rg9Cy0LDQu9GM0L3RgyDQt9Cx0ZbRgNC60YPCuyIgewogICAgICBhdGhsZXRlIC0+IHdlYiAi0J7QsdC40YDQsNGUINC10LrRltC/0ZbRgNGD0LLQsNC90L3RjyDRgtCwINGW0L3RltGG0ZbRjtGUINC/0ZbQtNCz0L7RgtC+0LLQutGDINGB0LXRgdGW0ZcgKEZSLTA3KSIKICAgICAgd2ViIC0+IGFwaSAi0J/QtdGA0LXQtNCw0ZQg0L/QsNGA0LDQvNC10YLRgNC4INGB0LXRgdGW0Zcg0YLQsCDQt9Cw0L/QuNGC0YPRlCDRgdC60YDQsNC80LHQuyIKICAgICAgYXBpIC0+IHdjYUFwaSAi0J7RgtGA0LjQvNGD0ZQg0L7RhNGW0YbRltC50L3QuNC5INCw0LvQs9C+0YDQuNGC0Lwg0L/QtdGA0LXQvNGW0YjRg9Cy0LDQvdC90Y8gKEZSLTAyKSIKICAgICAgaHdUaW1lciAtPiB3ZWIgItCf0L7QtNCw0ZQg0YLRgNC40LPQtdGAINGB0YLQsNGA0YLRgyDQuSDQt9GD0L/QuNC90LrQuCDQt9Cx0ZbRgNC60LggKEZSLTE3OyDQu9C+0LrQsNC70YzQvdC40Lkg0YLRgNC10LrRltC90LMgNjAgRlBTKSIKICAgICAgd2ViIC0+IGFwaSAi0J/QtdGA0LXQtNCw0ZQg0LfQsNGE0ZbQutGB0L7QstCw0L3QuNC5INGH0LDRgSwg0ZbQvdGB0L/QtdC60YbRltGOINGC0LAgM0Qt0LrQvtC+0YDQtNC40L3QsNGC0Lgg0YHQv9GA0L7QsdC4IgogICAgICBhcGkgLT4gZGIgItCn0LjRgtCw0ZQg0LDQutGC0LjQstC90ZYg0L/RgNCw0LLQuNC70LAgV0NBINGC0LAg0L/QsNGC0LXRgNC90LggQ0ZPUCDQtNC70Y8g0LDQvdCw0LvRltC30YMgKFVDLTAzKSIKICAgICAgYXBpIC0+IGRiICLQl9Cw0LLQsNC90YLQsNC20YPRlCDQsNCz0YDQtdCz0LDRgiDQsNC60YLQuNCy0L3QvtGXINGB0LXRgdGW0ZciCiAgICAgIGFwaSAtPiBkYiAi0JfQsdC10YDRltCz0LDRlCDRgdC/0YDQvtCx0YMsINC80ZbQutGA0L4t0YHQv9C70ZbRgtC4INGC0LAg0L7QvdC+0LLQu9C10L3RliDQsNCz0YDQtdCz0LDRhtGW0ZcgQW81L0FvMTIgKEZSLTA4KSIKICAgICAgYXBpIC0+IHZpZGVvU3RvcmFnZSAi0JDRgdC40L3RhdGA0L7QvdC90L4g0LDRgNGF0ZbQstGD0ZQgTVA0LdGA0LXQv9C70LXQuSDRgyDRhNC+0L3RliDQv9GW0YHQu9GPINC/0LXRgNC10LLRltGA0LrQuCBPcHQtSW4g0LfQs9C+0LTQuCAoQ09OLTAyKSIKICAgICAgLy9hdXRvTGF5b3V0IGxyCiAgICB9CgogICAgZGVwbG95bWVudCBjbCBwcm9kICJEZXBsb3ltZW50IiAi0JTRltCw0LPRgNCw0LzQsCDRgNC+0LfQs9C+0YDRgtCw0L3QvdGPINGB0LjRgdGC0LXQvNC4IEN1YmUgTG9va2FoZWFkLCDRgdC10YDQtdC00L7QstC40YnQtSBQcm9kdWN0aW9uIiB7CiAgICAgIGluY2x1ZGUgKgogICAgICBleGNsdWRlIHJlbGF0aW9uc2hpcD09d2ViSW5zdC0+YXBpSW5zdAogICAgICAvL2F1dG9MYXlvdXQgbHIKICAgIH0KCiAgICBzdHlsZXMgewogICAgICBlbGVtZW50ICJFbGVtZW50IiB7CiAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICB9CiAgICAgIGVsZW1lbnQgIlBlcnNvbiIgewogICAgICAgIHNoYXBlIFBlcnNvbgogICAgICAgIGJhY2tncm91bmQgIzA4NDI3YgogICAgICB9CiAgICAgIGVsZW1lbnQgIlNvZnR3YXJlIFN5c3RlbSIgewogICAgICAgIGJhY2tncm91bmQgIzQzOGRkNQogICAgICB9CiAgICAgIGVsZW1lbnQgIkV4dGVybmFsIiB7CiAgICAgICAgYmFja2dyb3VuZCAjOGI4YjhiCiAgICAgIH0KICAgICAgZWxlbWVudCAiQ29udGFpbmVyIiB7CiAgICAgICAgYmFja2dyb3VuZCAjNDM4ZGQ1CiAgICAgIH0KICAgICAgZWxlbWVudCAiQnJvd3NlciIgewogICAgICAgIHNoYXBlIFdlYkJyb3dzZXIKICAgICAgfQogICAgICBlbGVtZW50ICJEYXRhYmFzZSIgewogICAgICAgIHNoYXBlIEN5bGluZGVyCiAgICAgIH0KICAgICAgZWxlbWVudCAiU3RvcmFnZSIgewogICAgICAgIHNoYXBlIEZvbGRlcgogICAgICAgIGJhY2tncm91bmQgIzJlNmRhNAogICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgfQogICAgICBlbGVtZW50ICJRdWV1ZSIgewogICAgICAgIHNoYXBlIFBpcGUKICAgICAgfQogICAgICBlbGVtZW50ICJDb21wb25lbnQiIHsKICAgICAgICBiYWNrZ3JvdW5kICNiN2Q2ZjQKICAgICAgICBjb2xvciAjMDAwMDAwCiAgICAgIH0KICAgICAgZWxlbWVudCAiSW5mcmFzdHJ1Y3R1cmUgTm9kZSIgewogICAgICAgIGJhY2tncm91bmQgI2U1ZTVlNQogICAgICAgIGNvbG9yICMwMDAwMDAKICAgICAgfQogICAgICBlbGVtZW50ICJEZXBsb3ltZW50IE5vZGUiIHsKICAgICAgICBiYWNrZ3JvdW5kICNmOGY4ZjgKICAgICAgICBjb2xvciAjMDAwMDAwCiAgICAgICAgc3Ryb2tlICM2NjY2NjYKICAgICAgfQogICAgICByZWxhdGlvbnNoaXAgIlJlbGF0aW9uc2hpcCIgewogICAgICAgIHN0eWxlIGRhc2hlZAogICAgICB9CiAgICAgIHJlbGF0aW9uc2hpcCAiQXN5bmMiIHsKICAgICAgICBzdHlsZSBkb3R0ZWQKICAgICAgfQogICAgfQogIH0KCn0=",
+    "structurizr.inspection.info": "0",
+    "structurizr.inspection.ignore": "0",
+    "structurizr.inspection.warning": "0"
+  },
+  "views": {
+    "componentViews": [
+      {
+        "containerId": "10",
+        "description": "Діаграма компонентів контейнера Cube Lookahead API",
+        "dimensions": {
+          "height": 4510,
+          "width": 4920
+        },
+        "elements": [
+          {
+            "id": "5",
+            "x": 210,
+            "y": 3430
+          },
+          {
+            "id": "6",
+            "x": 680,
+            "y": 4020
+          },
+          {
+            "id": "9",
+            "x": 2777,
+            "y": 192
+          },
+          {
+            "id": "11",
+            "x": 2777,
+            "y": 800
+          },
+          {
+            "id": "12",
+            "x": 2100,
+            "y": 1339
+          },
+          {
+            "id": "13",
+            "x": 3620,
+            "y": 1339
+          },
+          {
+            "id": "14",
+            "x": 2987,
+            "y": 1339
+          },
+          {
+            "id": "15",
+            "x": 4120,
+            "y": 1339
+          },
+          {
+            "id": "16",
+            "x": 2105,
+            "y": 1955
+          },
+          {
+            "id": "17",
+            "x": 2302,
+            "y": 2523
+          },
+          {
+            "id": "18",
+            "x": 3820,
+            "y": 2523
+          },
+          {
+            "id": "19",
+            "x": 2992,
+            "y": 1955
+          },
+          {
+            "id": "20",
+            "x": 2370,
+            "y": 3406
+          },
+          {
+            "id": "21",
+            "x": 1442,
+            "y": 3406
+          },
+          {
+            "id": "22",
+            "x": 3277,
+            "y": 3406
+          },
+          {
+            "id": "23",
+            "x": 4067,
+            "y": 3406
+          },
+          {
+            "id": "24",
+            "x": 2370,
+            "y": 4043
+          },
+          {
+            "id": "25",
+            "x": 3277,
+            "y": 4043
+          },
+          {
+            "id": "26",
+            "x": 4067,
+            "y": 4043
+          }
+        ],
+        "externalContainerBoundariesVisible": false,
+        "key": "Components",
+        "name": "Component View: Cube Lookahead - Cube Lookahead API",
+        "order": 3,
+        "relationships": [
+          {
+            "id": "49"
+          },
+          {
+            "id": "50",
+            "vertices": [
+              {
+                "x": 2325,
+                "y": 1220
+              }
+            ]
+          },
+          {
+            "id": "51",
+            "vertices": [
+              {
+                "x": 3845,
+                "y": 1220
+              }
+            ]
+          },
+          {
+            "id": "52",
+            "vertices": [
+              {
+                "x": 3212,
+                "y": 1220
+              }
+            ]
+          },
+          {
+            "id": "53",
+            "vertices": [
+              {
+                "x": 4345,
+                "y": 1220
+              }
+            ]
+          },
+          {
+            "id": "54",
+            "vertices": [
+              {
+                "x": 1497,
+                "y": 1220
+              },
+              {
+                "x": 1497,
+                "y": 3356
+              }
+            ]
+          },
+          {
+            "id": "55"
+          },
+          {
+            "id": "56",
+            "vertices": [
+              {
+                "x": 3845,
+                "y": 2412
+              }
+            ]
+          },
+          {
+            "id": "57"
+          },
+          {
+            "id": "58",
+            "vertices": [
+              {
+                "x": 4345,
+                "y": 2412
+              }
+            ]
+          },
+          {
+            "id": "59",
+            "vertices": [
+              {
+                "x": 2527,
+                "y": 2389
+              }
+            ]
+          },
+          {
+            "id": "60",
+            "position": 45,
+            "vertices": [
+              {
+                "x": 2127,
+                "y": 2412
+              },
+              {
+                "x": 2127,
+                "y": 3356
+              }
+            ]
+          },
+          {
+            "id": "61",
+            "vertices": [
+              {
+                "x": 1837,
+                "y": 2412
+              },
+              {
+                "x": 1837,
+                "y": 3356
+              }
+            ]
+          },
+          {
+            "id": "62",
+            "vertices": [
+              {
+                "x": 3292,
+                "y": 2412
+              },
+              {
+                "x": 3292,
+                "y": 3356
+              }
+            ]
+          },
+          {
+            "id": "63",
+            "vertices": [
+              {
+                "x": 2522,
+                "y": 3356
+              }
+            ]
+          },
+          {
+            "id": "64",
+            "position": 72,
+            "vertices": [
+              {
+                "x": 2830,
+                "y": 3040
+              },
+              {
+                "x": 2830,
+                "y": 3356
+              }
+            ]
+          },
+          {
+            "id": "65",
+            "vertices": [
+              {
+                "x": 3960,
+                "y": 2960
+              },
+              {
+                "x": 3960,
+                "y": 3356
+              }
+            ]
+          },
+          {
+            "id": "66",
+            "vertices": [
+              {
+                "x": 4292,
+                "y": 2960
+              }
+            ]
+          },
+          {
+            "id": "67",
+            "position": 38,
+            "vertices": [
+              {
+                "x": 3160,
+                "y": 2420
+              },
+              {
+                "x": 3160,
+                "y": 3356
+              }
+            ]
+          },
+          {
+            "id": "68"
+          },
+          {
+            "id": "69",
+            "vertices": [
+              {
+                "x": 1837,
+                "y": 3756
+              },
+              {
+                "x": 1837,
+                "y": 4145
+              }
+            ]
+          },
+          {
+            "id": "70",
+            "vertices": [
+              {
+                "x": 1245,
+                "y": 3585
+              },
+              {
+                "x": 910,
+                "y": 3585
+              }
+            ]
+          },
+          {
+            "id": "71"
+          },
+          {
+            "id": "72"
+          }
+        ]
+      }
+    ],
+    "configuration": {
+      "lastSavedView": "Deployment",
+      "styles": {
+        "elements": [
+          {
+            "shape": "WebBrowser",
+            "tag": "Browser"
+          },
+          {
+            "background": "#b7d6f4",
+            "color": "#000000",
+            "tag": "Component"
+          },
+          {
+            "background": "#438dd5",
+            "tag": "Container"
+          },
+          {
+            "shape": "Cylinder",
+            "tag": "Database"
+          },
+          {
+            "background": "#f8f8f8",
+            "color": "#000000",
+            "stroke": "#666666",
+            "tag": "Deployment Node"
+          },
+          {
+            "color": "#ffffff",
+            "tag": "Element"
+          },
+          {
+            "background": "#8b8b8b",
+            "tag": "External"
+          },
+          {
+            "background": "#e5e5e5",
+            "color": "#000000",
+            "tag": "Infrastructure Node"
+          },
+          {
+            "background": "#08427b",
+            "shape": "Person",
+            "tag": "Person"
+          },
+          {
+            "shape": "Pipe",
+            "tag": "Queue"
+          },
+          {
+            "background": "#438dd5",
+            "tag": "Software System"
+          },
+          {
+            "background": "#2e6da4",
+            "color": "#ffffff",
+            "shape": "Folder",
+            "tag": "Storage"
+          }
+        ],
+        "relationships": [
+          {
+            "style": "Dotted",
+            "tag": "Async"
+          },
+          {
+            "style": "Dashed",
+            "tag": "Relationship"
+          }
+        ]
+      },
+      "terminology": {}
+    },
+    "containerViews": [
+      {
+        "description": "Діаграма контейнерів системи Cube Lookahead",
+        "dimensions": {
+          "height": 2706,
+          "width": 4450
+        },
+        "elements": [
+          {
+            "id": "1",
+            "x": 1287,
+            "y": 143
+          },
+          {
+            "id": "2",
+            "x": 2050,
+            "y": 143
+          },
+          {
+            "id": "3",
+            "x": 2500,
+            "y": 143
+          },
+          {
+            "id": "4",
+            "x": 3350,
+            "y": 143
+          },
+          {
+            "id": "5",
+            "x": 725,
+            "y": 1025
+          },
+          {
+            "id": "6",
+            "x": 725,
+            "y": 1415
+          },
+          {
+            "id": "7",
+            "x": 3895,
+            "y": 385
+          },
+          {
+            "id": "9",
+            "x": 2140,
+            "y": 859
+          },
+          {
+            "id": "10",
+            "x": 2337,
+            "y": 1453
+          },
+          {
+            "id": "24",
+            "x": 2215,
+            "y": 2030
+          },
+          {
+            "id": "25",
+            "x": 2900,
+            "y": 2025
+          },
+          {
+            "id": "26",
+            "x": 3465,
+            "y": 2015
+          },
+          {
+            "id": "27",
+            "x": 3065,
+            "y": 1375
+          }
+        ],
+        "externalSoftwareSystemBoundariesVisible": false,
+        "key": "Containers",
+        "name": "Container View: Cube Lookahead",
+        "order": 2,
+        "relationships": [
+          {
+            "id": "35"
+          },
+          {
+            "id": "36"
+          },
+          {
+            "id": "37"
+          },
+          {
+            "id": "38"
+          },
+          {
+            "id": "39"
+          },
+          {
+            "id": "40"
+          },
+          {
+            "id": "41"
+          },
+          {
+            "id": "42"
+          },
+          {
+            "id": "43"
+          },
+          {
+            "id": "44",
+            "vertices": [
+              {
+                "x": 2475,
+                "y": 1960
+              }
+            ]
+          },
+          {
+            "id": "45",
+            "vertices": [
+              {
+                "x": 2990,
+                "y": 1870
+              },
+              {
+                "x": 3050,
+                "y": 1870
+              },
+              {
+                "x": 3125,
+                "y": 2005
+              }
+            ]
+          },
+          {
+            "id": "46",
+            "vertices": [
+              {
+                "x": 3275,
+                "y": 1820
+              }
+            ]
+          },
+          {
+            "id": "47",
+            "vertices": [
+              {
+                "x": 3615,
+                "y": 1895
+              }
+            ]
+          },
+          {
+            "id": "48",
+            "vertices": [
+              {
+                "x": 2600,
+                "y": 1950
+              }
+            ]
+          }
+        ],
+        "softwareSystemId": "8"
+      }
+    ],
+    "deploymentViews": [
+      {
+        "description": "Діаграма розгортання системи Cube Lookahead, середовище Production",
+        "dimensions": {
+          "height": 2778,
+          "width": 3670
+        },
+        "elements": [
+          {
+            "id": "73",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "74",
+            "x": 250,
+            "y": 791
+          },
+          {
+            "id": "75",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "76",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "77",
+            "x": 1190,
+            "y": 791
+          },
+          {
+            "id": "78",
+            "x": 1980,
+            "y": 791
+          },
+          {
+            "id": "80",
+            "x": 2870,
+            "y": 242
+          },
+          {
+            "id": "82",
+            "x": 1980,
+            "y": 335
+          },
+          {
+            "id": "84",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "85",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "86",
+            "x": 2870,
+            "y": 1383
+          },
+          {
+            "id": "89",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "90",
+            "x": 2870,
+            "y": 1833
+          }
+        ],
+        "environment": "Production",
+        "key": "Deployment",
+        "name": "Deployment View: Cube Lookahead - Production",
+        "order": 5,
+        "relationships": [
+          {
+            "id": "81",
+            "vertices": [
+              {
+                "x": 2600,
+                "y": 504
+              },
+              {
+                "x": 2820,
+                "y": 504
+              }
+            ]
+          },
+          {
+            "id": "83",
+            "vertices": [
+              {
+                "x": 2600,
+                "y": 332
+              },
+              {
+                "x": 2820,
+                "y": 332
+              }
+            ]
+          },
+          {
+            "id": "87",
+            "vertices": [
+              {
+                "x": 2825,
+                "y": 941
+              },
+              {
+                "x": 2920,
+                "y": 995
+              }
+            ]
+          },
+          {
+            "id": "88",
+            "vertices": [
+              {
+                "x": 2600,
+                "y": 692
+              },
+              {
+                "x": 2820,
+                "y": 692
+              },
+              {
+                "x": 3015,
+                "y": 735
+              }
+            ]
+          },
+          {
+            "id": "91",
+            "vertices": [
+              {
+                "x": 2600,
+                "y": 1128
+              },
+              {
+                "x": 2630,
+                "y": 1230
+              },
+              {
+                "x": 2730,
+                "y": 1505
+              }
+            ]
+          },
+          {
+            "id": "92"
+          },
+          {
+            "id": "93"
+          }
+        ],
+        "softwareSystemId": "8"
+      }
+    ],
+    "dynamicViews": [
+      {
+        "description": "Динамічна діаграма UC-02 «Провести тренувальну збірку»",
+        "dimensions": {
+          "width": 3600,
+          "height": 2200
+        },
+        "elementId": "8",
+        "elements": [
+          {
+            "id": "1",
+            "x": 180,
+            "y": 700
+          },
+          {
+            "id": "6",
+            "x": 1920,
+            "y": 80
+          },
+          {
+            "id": "7",
+            "x": 180,
+            "y": 1480
+          },
+          {
+            "id": "9",
+            "x": 960,
+            "y": 740
+          },
+          {
+            "id": "10",
+            "x": 1920,
+            "y": 740
+          },
+          {
+            "id": "24",
+            "x": 2850,
+            "y": 740
+          },
+          {
+            "id": "25",
+            "x": 2850,
+            "y": 1560
+          }
+        ],
+        "externalBoundariesVisible": false,
+        "key": "UC02",
+        "name": "Dynamic View: Cube Lookahead",
+        "order": 4,
+        "relationships": [
+          {
+            "description": "Обирає екіпірування та ініціює підготовку сесії (FR-07)",
+            "id": "35",
+            "order": "1",
+            "response": false
+          },
+          {
+            "description": "Передає параметри сесії та запитує скрамбл",
+            "id": "41",
+            "order": "2",
+            "response": false,
+            "vertices": [
+              {
+                "x": 1640,
+                "y": 560
+              }
+            ]
+          },
+          {
+            "description": "Отримує офіційний алгоритм перемішування (FR-02)",
+            "id": "43",
+            "order": "3",
+            "response": false,
+            "position": 50
+          },
+          {
+            "description": "Подає тригер старту й зупинки збірки (FR-17; локальний трекінг 60 FPS)",
+            "id": "39",
+            "order": "4",
+            "response": false
+          },
+          {
+            "description": "Передає зафіксований час, інспекцію та 3D-координати спроби",
+            "id": "41",
+            "order": "5",
+            "response": false,
+            "vertices": [
+              {
+                "x": 1640,
+                "y": 1120
+              }
+            ]
+          },
+          {
+            "description": "Читає активні правила WCA та патерни CFOP для аналізу (UC-03)",
+            "id": "44",
+            "order": "6",
+            "response": false,
+            "vertices": [
+              {
+                "x": 2600,
+                "y": 600
+              }
+            ],
+            "position": 55
+          },
+          {
+            "description": "Завантажує агрегат активної сесії",
+            "id": "44",
+            "order": "7",
+            "response": false,
+            "vertices": [
+              {
+                "x": 2600,
+                "y": 840
+              }
+            ],
+            "position": 55
+          },
+          {
+            "description": "Зберігає спробу, мікро-спліти та оновлені агрегації Ao5/Ao12 (FR-08)",
+            "id": "44",
+            "order": "8",
+            "response": false,
+            "vertices": [
+              {
+                "x": 2600,
+                "y": 1080
+              }
+            ],
+            "position": 55
+          },
+          {
+            "description": "Асинхронно архівує MP4-реплей у фоні після перевірки Opt-In згоди (CON-02)",
+            "id": "45",
+            "order": "9",
+            "response": false,
+            "vertices": [
+              {
+                "x": 2480,
+                "y": 1560
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "systemContextViews": [
+      {
+        "description": "Діаграма системного контексту системи Cube Lookahead",
+        "dimensions": {
+          "height": 2500,
+          "width": 2430
+        },
+        "elements": [
+          {
+            "id": "1",
+            "x": 995,
+            "y": 355
+          },
+          {
+            "id": "2",
+            "x": 224,
+            "y": 593
+          },
+          {
+            "id": "3",
+            "x": 224,
+            "y": 1043
+          },
+          {
+            "id": "4",
+            "x": 224,
+            "y": 1493
+          },
+          {
+            "id": "5",
+            "x": 1779,
+            "y": 918
+          },
+          {
+            "id": "6",
+            "x": 1779,
+            "y": 1268
+          },
+          {
+            "id": "7",
+            "x": 1000,
+            "y": 1675
+          },
+          {
+            "id": "8",
+            "x": 989,
+            "y": 1093
+          }
+        ],
+        "enterpriseBoundaryVisible": true,
+        "key": "Context",
+        "name": "System Context View: Cube Lookahead",
+        "order": 1,
+        "relationships": [
+          {
+            "id": "28",
+            "vertices": [
+              {
+                "x": 1200,
+                "y": 795
+              }
+            ]
+          },
+          {
+            "id": "29",
+            "vertices": [
+              {
+                "x": 819,
+                "y": 793
+              }
+            ]
+          },
+          {
+            "id": "30"
+          },
+          {
+            "id": "31",
+            "vertices": [
+              {
+                "x": 819,
+                "y": 1693
+              }
+            ]
+          },
+          {
+            "id": "32",
+            "vertices": [
+              {
+                "x": 1609,
+                "y": 1068
+              }
+            ]
+          },
+          {
+            "id": "33",
+            "vertices": [
+              {
+                "x": 1609,
+                "y": 1418
+              }
+            ]
+          },
+          {
+            "id": "34",
+            "vertices": [
+              {
+                "x": 1210,
+                "y": 1590
+              }
+            ]
+          }
+        ],
+        "softwareSystemId": "8"
+      }
+    ]
+  }
+}

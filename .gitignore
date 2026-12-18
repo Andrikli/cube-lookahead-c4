@@ -1,6 +1,5 @@
 # Structurizr local cache & temporary artifacts
 .structurizr/
-workspace.json
 *.log
 *.tmp
 

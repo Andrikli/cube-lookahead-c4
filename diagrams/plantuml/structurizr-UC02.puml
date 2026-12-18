@@ -2,7 +2,7 @@
 title <size:24>Dynamic View: Cube Lookahead</size>\n<size:24>Динамічна діаграма UC-02 «Провести тренувальну збірку»</size>
 
 set separator none
-left to right direction
+top to bottom direction
 
 <style>
   root {
@@ -17,9 +17,9 @@ left to right direction
 
 System_Boundary("CubeLookahead_boundary", "Cube Lookahead", $tags="") {
   Container(CubeLookahead.CubeLookaheadAPI, "Cube Lookahead API", $techn="Python, FastAPI (модульний моноліт)", $descr="Реалізує бізнес-логіку UC-01–UC-09, аналіз CFOP і валідацію WCA, агрегації Ao5–Ao1000, авторизацію й контроль ролей", $tags="", $link="")
-  ContainerDb(CubeLookahead.Базаданихcube_lookahead, "База даних cube_lookahead", $techn="MySQL 8", $descr="Зберігає 8 нормалізованих таблиць ЛР № 4: User, Equipment, WCA_Rule, CFOP_Pattern, Session, Solve_Attempt, Micro_split, Replay", $tags="", $link="")
-  ContainerDb(CubeLookahead.Сховищевідеореплеїв, "Сховище відеореплеїв", $techn="MinIO (S3-сумісне)", $descr="Зберігає Opt-In MP4-відеореплеї розмічених збірок (файловий архів D8 із ЛР № 3)", $tags="", $link="")
-  Container(CubeLookahead.ВебзастосунокSPACVмодуль, "Веб-застосунок (SPA + CV-модуль)", $techn="TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB", $descr="Надає інтерфейс для всіх ролей, синхронізує 3 камери при 60 FPS, виконує локальний 3D-трекінг, slow-mo рендеринг і офлайн-кешування сесій", $tags="", $link="")
+  ContainerDb(CubeLookahead.Базаданихcube_lookahead, "База даних cube_lookahead", $techn="MySQL 8", $descr="8 таблиць ЛР № 4 + розширення ЛР № 8: Timeline_Comment (FR-15) та User_Consent (CON-02–CON-04)", $tags="", $link="")
+  Container(CubeLookahead.Сховищевідеореплеїв, "Сховище відеореплеїв", $techn="MinIO (S3-сумісне)", $descr="Зберігає Opt-In MP4-відеореплеї розмічених збірок (файловий архів D8 із ЛР № 3)", $tags="", $link="")
+  Container(CubeLookahead.ВебзастосунокSPACVмодуль, "Веб-застосунок (SPA + CV-модуль)", $techn="TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB", $descr="UI для 4 ролей, 3D-трекінг 3 камер 60 FPS, slow-mo рендеринг, таймаут 5 хв і офлайн-кеш", $tags="", $link="")
 }
 
 Person(Спортсмен, "Спортсмен", $descr="Проводить тренувальні збірки, аналізує мікро-спліти та експортує розмічені slow-mo відео", $tags="", $link="")
@@ -31,10 +31,10 @@ Rel(CubeLookahead.ВебзастосунокSPACVмодуль, CubeLookahead.Cub
 Rel(CubeLookahead.CubeLookaheadAPI, WCAPublicAPI, "3: Отримує офіційний алгоритм перемішування (FR-02)", $techn="JSON/HTTPS", $tags="", $link="")
 Rel(Апаратнийтаймер, CubeLookahead.ВебзастосунокSPACVмодуль, "4: Подає тригер старту й зупинки збірки (FR-17; локальний трекінг 60 FPS)", $techn="WebHID/USB, Keyboard API", $tags="", $link="")
 Rel(CubeLookahead.ВебзастосунокSPACVмодуль, CubeLookahead.CubeLookaheadAPI, "5: Передає зафіксований час, інспекцію та 3D-координати спроби", $techn="JSON/HTTPS", $tags="", $link="")
-Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Базаданихcube_lookahead, "6: Читає активні правила WCA та патерни CFOP для аналізу (UC-03)", $techn="SQL/TCP", $tags="", $link="")
-Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Базаданихcube_lookahead, "7: Завантажує агрегат активної сесії", $techn="SQL/TCP", $tags="", $link="")
-Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Базаданихcube_lookahead, "8: Зберігає спробу, мікро-спліти та оновлені агрегації Ao5/Ao12 (FR-08)", $techn="SQL/TCP", $tags="", $link="")
-Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Сховищевідеореплеїв, "9: Зберігає розмічений MP4-відеореплей за Opt-In згодою (CON-02)", $techn="S3/HTTPS", $tags="", $link="")
+Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Базаданихcube_lookahead, "6: Читає активні правила WCA та патерни CFOP для аналізу (UC-03)", $techn="SQL/TLS 1.2+", $tags="", $link="")
+Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Базаданихcube_lookahead, "7: Завантажує агрегат активної сесії", $techn="SQL/TLS 1.2+", $tags="", $link="")
+Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Базаданихcube_lookahead, "8: Зберігає спробу, мікро-спліти та оновлені агрегації Ao5/Ao12 (FR-08)", $techn="SQL/TLS 1.2+", $tags="", $link="")
+Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Сховищевідеореплеїв, "9: Асинхронно архівує MP4-реплей у фоні після перевірки Opt-In згоди (CON-02)", $techn="S3/HTTPS", $tags="", $link="")
 
 SHOW_LEGEND(true)
 hide stereotypes

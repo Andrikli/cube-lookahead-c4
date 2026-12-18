@@ -16,7 +16,7 @@ workspace "Cube Lookahead" "Архітектурна модель C4 аналі�
 
     // Розроблювана інформаційна система
     cl = softwareSystem "Cube Lookahead" "Аналітична інформаційна система комп'ютерного зору для трекінгу моторики рук спідкуберів та аналізу мікро-сплітів" {
-      web = container "Веб-застосунок (SPA + CV-модуль)" "Надає інтерфейс для всіх ролей, синхронізує 3 камери при 60 FPS, виконує локальний 3D-трекінг, slow-mo рендеринг і офлайн-кешування сесій" "TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB" "Browser"
+      web = container "Веб-застосунок (SPA + CV-модуль)" "UI для 4 ролей, 3D-трекінг 3 камер 60 FPS, slow-mo рендеринг, таймаут 5 хв і офлайн-кеш" "TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB" "Browser"
 
       api = container "Cube Lookahead API" "Реалізує бізнес-логіку UC-01–UC-09, аналіз CFOP і валідацію WCA, агрегації Ao5–Ao1000, авторизацію й контроль ролей" "Python, FastAPI (модульний моноліт)" {
         group "Шар представлення" {
@@ -29,21 +29,21 @@ workspace "Cube Lookahead" "Архітектурна модель C4 аналі�
 
         group "Шар застосунку й домену" {
           solveMgr = component "Керування збіркою" "Координує підготовку сесії, запит скрамбла, запуск аналізу та збереження спроб (КеруванняЗбіркою, UC-02)" "Python-модуль"
-          analysisSvc = component "Сервіс аналізу збірки" "Виконує модульну класифікацію фаз CFOP, пошук пауз look-ahead і валідацію WCA (СервісАналізуЗбірки, UC-03, QR-07)" "Python-модуль"
+          analysisSvc = component "Сервіс аналізу збірки" "Виконує класифікацію через незалежні плагін-модулі фаз Cross/F2L/OLL/PLL, пошук пауз look-ahead і валідацію WCA (СервісАналізуЗбірки, UC-03, QR-07)" "Python-модуль"
           analyticsSvc = component "Сервіс аналітики й коментарів" "Формує розкадровки, агрегації Ao5–Ao1000, коментарі та ініціює асинхронні звіти й експорт (UC-04–UC-08)" "Python-модуль"
           dictMgr = component "Керування довідниками" "Перевіряє права адміністратора, валідує та оновлює записи довідників (КеруванняДовідниками, UC-09)" "Python-модуль"
         }
 
         group "Шар інфраструктури" {
-          mysqlRepos = component "Репозиторії MySQL" "Реалізують ІРепозиторійСесій, ІРепозиторійПравилWCA та репозиторії Equipment, CFOP_Pattern, User (патерн Repository)" "SQLAlchemy"
+          mysqlRepos = component "Репозиторії MySQL" "Реалізують ІРепозиторійСесій, ІРепозиторійПравилWCA, репозиторії Equipment, CFOP_Pattern, User, коментарів (Timeline_Comment) та згод (User_Consent) (патерн Repository)" "SQLAlchemy"
           wcaAdapter = component "Адаптер WCA API" "Реалізує ІГенераторСкрамблів (АдаптерWcaApi) та інтеграцію з WCA OAuth JWKS/refresh (патерн Adapter)" "Python, httpx"
           videoAdapter = component "Адаптер сховища відео" "Завантажує та читає Opt-In MP4-реплеї з об'єктного сховища D8 (патерн Adapter)" "Python, boto3"
           queueAdapter = component "Адаптер черги задач" "Публікує асинхронні події генерації звітів та експорту датасетів у брокер (патерн Adapter)" "Python, redis-py"
         }
       }
 
-      db = container "База даних cube_lookahead" "Зберігає 8 нормалізованих таблиць ЛР № 4: User, Equipment, WCA_Rule, CFOP_Pattern, Session, Solve_Attempt, Micro_split, Replay" "MySQL 8" "Database"
-      videoStorage = container "Сховище відеореплеїв" "Зберігає Opt-In MP4-відеореплеї розмічених збірок (файловий архів D8 із ЛР № 3)" "MinIO (S3-сумісне)" "Database"
+      db = container "База даних cube_lookahead" "8 таблиць ЛР № 4 + розширення ЛР № 8: Timeline_Comment (FR-15) та User_Consent (CON-02–CON-04)" "MySQL 8" "Database"
+      videoStorage = container "Сховище відеореплеїв" "Зберігає Opt-In MP4-відеореплеї розмічених збірок (файловий архів D8 із ЛР № 3)" "MinIO (S3-сумісне)" "Storage"
       queue = container "Черга фонових задач" "Буферизує події побудови кореляційних звітів, пакетних перерахунків та експорту датасетів" "Redis Streams" "Queue"
       worker = container "Фоновий обробник звітів та експорту" "Асинхронно формує CSV/JSON датасети для дослідників (UC-08) і кореляційні звіти екіпірування (UC-05)" "Python (фоновий процес)"
     }
@@ -67,11 +67,11 @@ workspace "Cube Lookahead" "Архітектурна модель C4 аналі�
     web -> api "Передає оцифровані 3D-координати, параметри сесій та отримує аналітику" "JSON/HTTPS"
     api -> wcaOAuth "Перевіряє підпис токенів та виконує оновлення токенів" "OIDC/HTTPS (JWKS)"
     api -> wcaApi "Запитує офіційні скрамбли перед початком збірки" "JSON/HTTPS"
-    api -> db "Читає довідники, записує сесії, спроби, мікро-спліти й метадані" "SQL/TCP"
-    api -> videoStorage "Завантажує та видає Opt-In MP4-відеореплеї" "S3/HTTPS"
-    api -> queue "Публікує події генерації звітів та експорту датасетів" "Redis" "Async"
-    worker -> queue "Зчитує фонові задачі обробки звітів і датасетів" "Redis" "Async"
-    worker -> db "Читає часові ряди й довідники для агрегації звітів та експорту" "SQL/TCP"
+    api -> db "Читає довідники, записує сесії, спроби, мікро-спліти й метадані" "SQL/TLS 1.2+"
+    api -> videoStorage "Асинхронно архівує та видає Opt-In MP4-відеореплеї" "S3/HTTPS" "Async"
+    api -> queue "Публікує події генерації звітів та експорту датасетів" "Redis/TLS" "Async"
+    worker -> queue "Зчитує фонові задачі обробки звітів і датасетів" "Redis/TLS" "Async"
+    worker -> db "Читає часові ряди й довідники для агрегації звітів та експорту" "SQL/TLS 1.2+"
 
     // Рівень 3 - компоненти контейнера Cube Lookahead API
     web -> authFilter "Надсилає API-запити з токеном доступу" "JSON/HTTPS"
@@ -89,7 +89,7 @@ workspace "Cube Lookahead" "Архітектурна модель C4 аналі�
     solveMgr -> analysisSvc "Передає оцифровану спробу для класифікації CFOP та валідації WCA"
     solveMgr -> mysqlRepos "Читає та зберігає агрегат сесії й спроби"
     solveMgr -> wcaAdapter "Запитує офіційний скрамбл для обраної головоломки"
-    solveMgr -> videoAdapter "Зберігає MP4-реплей за наявності Opt-In згоди"
+    solveMgr -> videoAdapter "Передає MP4-реплей на фонову архівацію за Opt-In згодою" "" "Async"
 
     analysisSvc -> mysqlRepos "Читає активні правила WCA та еталонні патерни CFOP"
     analyticsSvc -> mysqlRepos "Читає сесії, мікро-спліти та зберігає коментарі тренера"
@@ -97,11 +97,11 @@ workspace "Cube Lookahead" "Архітектурна модель C4 аналі�
     analyticsSvc -> queueAdapter "Передає подію формування звіту або експорту" "" "Async"
     dictMgr -> mysqlRepos "Перевіряє унікальність та оновлює записи довідників"
 
-    mysqlRepos -> db "Виконує транзакційні SQL-запити до 8 таблиць БД" "SQL/TCP"
+    mysqlRepos -> db "Виконує транзакційні SQL-запити до 10 таблиць БД" "SQL/TLS 1.2+"
     wcaAdapter -> wcaApi "Отримує офіційні скрамбли головоломок" "JSON/HTTPS"
     wcaAdapter -> wcaOAuth "Отримує ключі JWKS та оновлює OAuth-токени" "OIDC/HTTPS (JWKS)"
-    videoAdapter -> videoStorage "Зберігає та читає MP4-відеореплеї" "S3/HTTPS"
-    queueAdapter -> queue "Публікує події у потік фонових задач" "Redis" "Async"
+    videoAdapter -> videoStorage "Асинхронно архівує та читає MP4-відеореплеї" "S3/HTTPS" "Async"
+    queueAdapter -> queue "Публікує події у потік фонових задач" "Redis/TLS" "Async"
 
     // Розгортання (середовище Production)
     prod = deploymentEnvironment "Production" {
@@ -130,7 +130,7 @@ workspace "Cube Lookahead" "Архітектурна модель C4 аналі�
     }
 
     webInst -> proxy "Завантажує SPA та надсилає API-запити" "HTTPS (TLS 1.2+), порт 443"
-    proxy -> apiInst "Проксує запити до бекенду" "HTTP, порт 8000"
+    proxy -> apiInst "Проксує запити до бекенду" "HTTPS (TLS 1.2+), порт 8443"
   }
 
   views {
@@ -159,7 +159,7 @@ workspace "Cube Lookahead" "Архітектурна модель C4 аналі�
       api -> db "Читає активні правила WCA та патерни CFOP для аналізу (UC-03)"
       api -> db "Завантажує агрегат активної сесії"
       api -> db "Зберігає спробу, мікро-спліти та оновлені агрегації Ao5/Ao12 (FR-08)"
-      api -> videoStorage "Зберігає розмічений MP4-відеореплей за Opt-In згодою (CON-02)"
+      api -> videoStorage "Асинхронно архівує MP4-реплей у фоні після перевірки Opt-In згоди (CON-02)"
       //autoLayout lr
     }
 
@@ -192,6 +192,11 @@ workspace "Cube Lookahead" "Архітектурна модель C4 аналі�
       element "Database" {
         shape Cylinder
       }
+      element "Storage" {
+        shape Folder
+        background #2e6da4
+        color #ffffff
+      }
       element "Queue" {
         shape Pipe
       }
@@ -202,6 +207,11 @@ workspace "Cube Lookahead" "Архітектурна модель C4 аналі�
       element "Infrastructure Node" {
         background #e5e5e5
         color #000000
+      }
+      element "Deployment Node" {
+        background #f8f8f8
+        color #000000
+        stroke #666666
       }
       relationship "Relationship" {
         style dashed

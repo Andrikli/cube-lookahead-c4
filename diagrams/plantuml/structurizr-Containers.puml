@@ -25,11 +25,11 @@ System(Апаратнийтаймер, "Апаратний таймер", $descr
 
 System_Boundary("CubeLookahead_boundary", "Cube Lookahead", $tags="") {
   Container(CubeLookahead.CubeLookaheadAPI, "Cube Lookahead API", $techn="Python, FastAPI (модульний моноліт)", $descr="Реалізує бізнес-логіку UC-01–UC-09, аналіз CFOP і валідацію WCA, агрегації Ao5–Ao1000, авторизацію й контроль ролей", $tags="", $link="")
-  ContainerDb(CubeLookahead.Базаданихcube_lookahead, "База даних cube_lookahead", $techn="MySQL 8", $descr="Зберігає 8 нормалізованих таблиць ЛР № 4: User, Equipment, WCA_Rule, CFOP_Pattern, Session, Solve_Attempt, Micro_split, Replay", $tags="", $link="")
-  ContainerDb(CubeLookahead.Сховищевідеореплеїв, "Сховище відеореплеїв", $techn="MinIO (S3-сумісне)", $descr="Зберігає Opt-In MP4-відеореплеї розмічених збірок (файловий архів D8 із ЛР № 3)", $tags="", $link="")
+  ContainerDb(CubeLookahead.Базаданихcube_lookahead, "База даних cube_lookahead", $techn="MySQL 8", $descr="8 таблиць ЛР № 4 + розширення ЛР № 8: Timeline_Comment (FR-15) та User_Consent (CON-02–CON-04)", $tags="", $link="")
+  Container(CubeLookahead.Сховищевідеореплеїв, "Сховище відеореплеїв", $techn="MinIO (S3-сумісне)", $descr="Зберігає Opt-In MP4-відеореплеї розмічених збірок (файловий архів D8 із ЛР № 3)", $tags="", $link="")
   ContainerQueue(CubeLookahead.Чергафоновихзадач, "Черга фонових задач", $techn="Redis Streams", $descr="Буферизує події побудови кореляційних звітів, пакетних перерахунків та експорту датасетів", $tags="", $link="")
   Container(CubeLookahead.Фоновийобробникзвітівтаекспорту, "Фоновий обробник звітів та експорту", $techn="Python (фоновий процес)", $descr="Асинхронно формує CSV/JSON датасети для дослідників (UC-08) і кореляційні звіти екіпірування (UC-05)", $tags="", $link="")
-  Container(CubeLookahead.ВебзастосунокSPACVмодуль, "Веб-застосунок (SPA + CV-модуль)", $techn="TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB", $descr="Надає інтерфейс для всіх ролей, синхронізує 3 камери при 60 FPS, виконує локальний 3D-трекінг, slow-mo рендеринг і офлайн-кешування сесій", $tags="", $link="")
+  Container(CubeLookahead.ВебзастосунокSPACVмодуль, "Веб-застосунок (SPA + CV-модуль)", $techn="TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB", $descr="UI для 4 ролей, 3D-трекінг 3 камер 60 FPS, slow-mo рендеринг, таймаут 5 хв і офлайн-кеш", $tags="", $link="")
 }
 
 Rel(Спортсмен, CubeLookahead.ВебзастосунокSPACVмодуль, "Проводить тренування, переглядає slow-mo реплеї та звіти", $techn="HTTPS", $tags="", $link="")
@@ -41,11 +41,11 @@ Rel(CubeLookahead.ВебзастосунокSPACVмодуль, WCAOAuth, "Пер
 Rel(CubeLookahead.ВебзастосунокSPACVмодуль, CubeLookahead.CubeLookaheadAPI, "Передає оцифровані 3D-координати, параметри сесій та отримує аналітику", $techn="JSON/HTTPS", $tags="", $link="")
 Rel(CubeLookahead.CubeLookaheadAPI, WCAOAuth, "Перевіряє підпис токенів та виконує оновлення токенів", $techn="OIDC/HTTPS (JWKS)", $tags="", $link="")
 Rel(CubeLookahead.CubeLookaheadAPI, WCAPublicAPI, "Запитує офіційні скрамбли перед початком збірки", $techn="JSON/HTTPS", $tags="", $link="")
-Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Базаданихcube_lookahead, "Читає довідники, записує сесії, спроби, мікро-спліти й метадані", $techn="SQL/TCP", $tags="", $link="")
-Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Сховищевідеореплеїв, "Завантажує та видає Opt-In MP4-відеореплеї", $techn="S3/HTTPS", $tags="", $link="")
-Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Чергафоновихзадач, "Публікує події генерації звітів та експорту датасетів", $techn="Redis", $tags="", $link="")
-Rel(CubeLookahead.Фоновийобробникзвітівтаекспорту, CubeLookahead.Чергафоновихзадач, "Зчитує фонові задачі обробки звітів і датасетів", $techn="Redis", $tags="", $link="")
-Rel(CubeLookahead.Фоновийобробникзвітівтаекспорту, CubeLookahead.Базаданихcube_lookahead, "Читає часові ряди й довідники для агрегації звітів та експорту", $techn="SQL/TCP", $tags="", $link="")
+Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Базаданихcube_lookahead, "Читає довідники, записує сесії, спроби, мікро-спліти й метадані", $techn="SQL/TLS 1.2+", $tags="", $link="")
+Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Сховищевідеореплеїв, "Асинхронно архівує та видає Opt-In MP4-відеореплеї", $techn="S3/HTTPS", $tags="", $link="")
+Rel(CubeLookahead.CubeLookaheadAPI, CubeLookahead.Чергафоновихзадач, "Публікує події генерації звітів та експорту датасетів", $techn="Redis/TLS", $tags="", $link="")
+Rel(CubeLookahead.Фоновийобробникзвітівтаекспорту, CubeLookahead.Чергафоновихзадач, "Зчитує фонові задачі обробки звітів і датасетів", $techn="Redis/TLS", $tags="", $link="")
+Rel(CubeLookahead.Фоновийобробникзвітівтаекспорту, CubeLookahead.Базаданихcube_lookahead, "Читає часові ряди й довідники для агрегації звітів та експорту", $techn="SQL/TLS 1.2+", $tags="", $link="")
 
 SHOW_LEGEND(true)
 hide stereotypes

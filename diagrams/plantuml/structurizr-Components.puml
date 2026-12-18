@@ -24,7 +24,7 @@ System_Boundary("CubeLookahead_boundary", "Cube Lookahead", $tags="") {
     AddBoundaryTag("Шар застосунку й домену", $borderColor="#cccccc", $fontColor="#cccccc", $borderStyle="dashed")
     Boundary(group_1, "Шар застосунку й домену", $tags="Шар застосунку й домену") {
       Component(CubeLookahead.CubeLookaheadAPI.Керуваннязбіркою, "Керування збіркою", $techn="Python-модуль", $descr="Координує підготовку сесії, запит скрамбла, запуск аналізу та збереження спроб (КеруванняЗбіркою, UC-02)", $tags="", $link="")
-      Component(CubeLookahead.CubeLookaheadAPI.Сервісаналізузбірки, "Сервіс аналізу збірки", $techn="Python-модуль", $descr="Виконує модульну класифікацію фаз CFOP, пошук пауз look-ahead і валідацію WCA (СервісАналізуЗбірки, UC-03, QR-07)", $tags="", $link="")
+      Component(CubeLookahead.CubeLookaheadAPI.Сервісаналізузбірки, "Сервіс аналізу збірки", $techn="Python-модуль", $descr="Виконує класифікацію через незалежні плагін-модулі фаз Cross/F2L/OLL/PLL, пошук пауз look-ahead і валідацію WCA (СервісАналізуЗбірки, UC-03, QR-07)", $tags="", $link="")
       Component(CubeLookahead.CubeLookaheadAPI.Сервісаналітикийкоментарів, "Сервіс аналітики й коментарів", $techn="Python-модуль", $descr="Формує розкадровки, агрегації Ao5–Ao1000, коментарі та ініціює асинхронні звіти й експорт (UC-04–UC-08)", $tags="", $link="")
       Component(CubeLookahead.CubeLookaheadAPI.Керуваннядовідниками, "Керування довідниками", $techn="Python-модуль", $descr="Перевіряє права адміністратора, валідує та оновлює записи довідників (КеруванняДовідниками, UC-09)", $tags="", $link="")
     }
@@ -40,7 +40,7 @@ System_Boundary("CubeLookahead_boundary", "Cube Lookahead", $tags="") {
 
     AddBoundaryTag("Шар інфраструктури", $borderColor="#cccccc", $fontColor="#cccccc", $borderStyle="dashed")
     Boundary(group_3, "Шар інфраструктури", $tags="Шар інфраструктури") {
-      Component(CubeLookahead.CubeLookaheadAPI.РепозиторіїMySQL, "Репозиторії MySQL", $techn="SQLAlchemy", $descr="Реалізують ІРепозиторійСесій, ІРепозиторійПравилWCA та репозиторії Equipment, CFOP_Pattern, User (патерн Repository)", $tags="", $link="")
+      Component(CubeLookahead.CubeLookaheadAPI.РепозиторіїMySQL, "Репозиторії MySQL", $techn="SQLAlchemy", $descr="Реалізують ІРепозиторійСесій, ІРепозиторійПравилWCA, репозиторії Equipment, CFOP_Pattern, User, коментарів (Timeline_Comment) та згод (User_Consent) (патерн Repository)", $tags="", $link="")
       Component(CubeLookahead.CubeLookaheadAPI.АдаптерWCAAPI, "Адаптер WCA API", $techn="Python, httpx", $descr="Реалізує ІГенераторСкрамблів (АдаптерWcaApi) та інтеграцію з WCA OAuth JWKS/refresh (патерн Adapter)", $tags="", $link="")
       Component(CubeLookahead.CubeLookaheadAPI.Адаптерсховищавідео, "Адаптер сховища відео", $techn="Python, boto3", $descr="Завантажує та читає Opt-In MP4-реплеї з об'єктного сховища D8 (патерн Adapter)", $tags="", $link="")
       Component(CubeLookahead.CubeLookaheadAPI.Адаптерчергизадач, "Адаптер черги задач", $techn="Python, redis-py", $descr="Публікує асинхронні події генерації звітів та експорту датасетів у брокер (патерн Adapter)", $tags="", $link="")
@@ -48,10 +48,10 @@ System_Boundary("CubeLookahead_boundary", "Cube Lookahead", $tags="") {
 
   }
 
-  ContainerDb(CubeLookahead.Базаданихcube_lookahead, "База даних cube_lookahead", $techn="MySQL 8", $descr="Зберігає 8 нормалізованих таблиць ЛР № 4: User, Equipment, WCA_Rule, CFOP_Pattern, Session, Solve_Attempt, Micro_split, Replay", $tags="", $link="")
-  ContainerDb(CubeLookahead.Сховищевідеореплеїв, "Сховище відеореплеїв", $techn="MinIO (S3-сумісне)", $descr="Зберігає Opt-In MP4-відеореплеї розмічених збірок (файловий архів D8 із ЛР № 3)", $tags="", $link="")
+  ContainerDb(CubeLookahead.Базаданихcube_lookahead, "База даних cube_lookahead", $techn="MySQL 8", $descr="8 таблиць ЛР № 4 + розширення ЛР № 8: Timeline_Comment (FR-15) та User_Consent (CON-02–CON-04)", $tags="", $link="")
+  Container(CubeLookahead.Сховищевідеореплеїв, "Сховище відеореплеїв", $techn="MinIO (S3-сумісне)", $descr="Зберігає Opt-In MP4-відеореплеї розмічених збірок (файловий архів D8 із ЛР № 3)", $tags="", $link="")
   ContainerQueue(CubeLookahead.Чергафоновихзадач, "Черга фонових задач", $techn="Redis Streams", $descr="Буферизує події побудови кореляційних звітів, пакетних перерахунків та експорту датасетів", $tags="", $link="")
-  Container(CubeLookahead.ВебзастосунокSPACVмодуль, "Веб-застосунок (SPA + CV-модуль)", $techn="TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB", $descr="Надає інтерфейс для всіх ролей, синхронізує 3 камери при 60 FPS, виконує локальний 3D-трекінг, slow-mo рендеринг і офлайн-кешування сесій", $tags="", $link="")
+  Container(CubeLookahead.ВебзастосунокSPACVмодуль, "Веб-застосунок (SPA + CV-модуль)", $techn="TypeScript, React, WebRTC, MediaPipe WASM, IndexedDB", $descr="UI для 4 ролей, 3D-трекінг 3 камер 60 FPS, slow-mo рендеринг, таймаут 5 хв і офлайн-кеш", $tags="", $link="")
 }
 
 Rel(CubeLookahead.ВебзастосунокSPACVмодуль, CubeLookahead.CubeLookaheadAPI.Фільтравтентифікаціїтаролей, "Надсилає API-запити з токеном доступу", $techn="JSON/HTTPS", $tags="", $link="")
@@ -67,17 +67,17 @@ Rel(CubeLookahead.CubeLookaheadAPI.Контролерекспортуданих,
 Rel(CubeLookahead.CubeLookaheadAPI.Керуваннязбіркою, CubeLookahead.CubeLookaheadAPI.Сервісаналізузбірки, "Передає оцифровану спробу для класифікації CFOP та валідації WCA", $techn="", $tags="", $link="")
 Rel(CubeLookahead.CubeLookaheadAPI.Керуваннязбіркою, CubeLookahead.CubeLookaheadAPI.РепозиторіїMySQL, "Читає та зберігає агрегат сесії й спроби", $techn="", $tags="", $link="")
 Rel(CubeLookahead.CubeLookaheadAPI.Керуваннязбіркою, CubeLookahead.CubeLookaheadAPI.АдаптерWCAAPI, "Запитує офіційний скрамбл для обраної головоломки", $techn="", $tags="", $link="")
-Rel(CubeLookahead.CubeLookaheadAPI.Керуваннязбіркою, CubeLookahead.CubeLookaheadAPI.Адаптерсховищавідео, "Зберігає MP4-реплей за наявності Opt-In згоди", $techn="", $tags="", $link="")
+Rel(CubeLookahead.CubeLookaheadAPI.Керуваннязбіркою, CubeLookahead.CubeLookaheadAPI.Адаптерсховищавідео, "Передає MP4-реплей на фонову архівацію за Opt-In згодою", $techn="", $tags="", $link="")
 Rel(CubeLookahead.CubeLookaheadAPI.Сервісаналізузбірки, CubeLookahead.CubeLookaheadAPI.РепозиторіїMySQL, "Читає активні правила WCA та еталонні патерни CFOP", $techn="", $tags="", $link="")
 Rel(CubeLookahead.CubeLookaheadAPI.Сервісаналітикийкоментарів, CubeLookahead.CubeLookaheadAPI.РепозиторіїMySQL, "Читає сесії, мікро-спліти та зберігає коментарі тренера", $techn="", $tags="", $link="")
 Rel(CubeLookahead.CubeLookaheadAPI.Сервісаналітикийкоментарів, CubeLookahead.CubeLookaheadAPI.Адаптерсховищавідео, "Читає метадані та формує посилання на MP4-реплеї", $techn="", $tags="", $link="")
 Rel(CubeLookahead.CubeLookaheadAPI.Сервісаналітикийкоментарів, CubeLookahead.CubeLookaheadAPI.Адаптерчергизадач, "Передає подію формування звіту або експорту", $techn="", $tags="", $link="")
 Rel(CubeLookahead.CubeLookaheadAPI.Керуваннядовідниками, CubeLookahead.CubeLookaheadAPI.РепозиторіїMySQL, "Перевіряє унікальність та оновлює записи довідників", $techn="", $tags="", $link="")
-Rel(CubeLookahead.CubeLookaheadAPI.РепозиторіїMySQL, CubeLookahead.Базаданихcube_lookahead, "Виконує транзакційні SQL-запити до 8 таблиць БД", $techn="SQL/TCP", $tags="", $link="")
+Rel(CubeLookahead.CubeLookaheadAPI.РепозиторіїMySQL, CubeLookahead.Базаданихcube_lookahead, "Виконує транзакційні SQL-запити до 10 таблиць БД", $techn="SQL/TLS 1.2+", $tags="", $link="")
 Rel(CubeLookahead.CubeLookaheadAPI.АдаптерWCAAPI, WCAPublicAPI, "Отримує офіційні скрамбли головоломок", $techn="JSON/HTTPS", $tags="", $link="")
 Rel(CubeLookahead.CubeLookaheadAPI.АдаптерWCAAPI, WCAOAuth, "Отримує ключі JWKS та оновлює OAuth-токени", $techn="OIDC/HTTPS (JWKS)", $tags="", $link="")
-Rel(CubeLookahead.CubeLookaheadAPI.Адаптерсховищавідео, CubeLookahead.Сховищевідеореплеїв, "Зберігає та читає MP4-відеореплеї", $techn="S3/HTTPS", $tags="", $link="")
-Rel(CubeLookahead.CubeLookaheadAPI.Адаптерчергизадач, CubeLookahead.Чергафоновихзадач, "Публікує події у потік фонових задач", $techn="Redis", $tags="", $link="")
+Rel(CubeLookahead.CubeLookaheadAPI.Адаптерсховищавідео, CubeLookahead.Сховищевідеореплеїв, "Асинхронно архівує та читає MP4-відеореплеї", $techn="S3/HTTPS", $tags="", $link="")
+Rel(CubeLookahead.CubeLookaheadAPI.Адаптерчергизадач, CubeLookahead.Чергафоновихзадач, "Публікує події у потік фонових задач", $techn="Redis/TLS", $tags="", $link="")
 
 SHOW_LEGEND(true)
 hide stereotypes
